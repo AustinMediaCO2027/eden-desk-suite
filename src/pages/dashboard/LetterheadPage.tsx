@@ -1,4 +1,3 @@
-import { DocumentPageAds } from "@/components/ads/AdBanner";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -15,15 +14,16 @@ import { downloadDocumentPDF } from "@/lib/pdf";
 import LetterheadPreview from "@/components/letterhead/LetterheadPreview";
 import { LETTERHEAD_COLORS } from "@/components/letterhead/LetterheadTypes";
 import ClientSelector from "@/components/dashboard/ClientSelector";
-import { useGenerationLimit } from "@/hooks/useGenerationLimit";
-import PaywallDialog from "@/components/PaywallDialog";
 import { useAuthGate } from "@/components/SignInPromptDialog";
-import { useSubscription } from "@/hooks/useSubscription";
-import UpgradeDialog from "@/components/UpgradeDialog";
 import SendLetterheadDialog from "@/components/dashboard/SendLetterheadDialog";
+import { useCompany } from "@/hooks/useCompany";
+import { createCompanySnapshot, profileFromSnapshot } from "@/lib/company-profile";
+import type { Json } from "@/integrations/supabase/types";
 
 interface LetterheadForm {
   id?: string;
+  company_id: string;
+  company_snapshot: Json;
   title: string;
   body: string;
   recipient_name: string;
@@ -40,7 +40,9 @@ interface LetterheadForm {
   signature_url: string;
 }
 
-const emptyLetterhead = (): LetterheadForm => ({
+const emptyLetterhead = (company: NonNullable<ReturnType<typeof useCompany>["selectedCompany"]>): LetterheadForm => ({
+  company_id: company.id,
+  company_snapshot: createCompanySnapshot(company),
   title: "Untitled",
   body: "",
   recipient_name: "",
@@ -60,11 +62,9 @@ const emptyLetterhead = (): LetterheadForm => ({
 const LetterheadPage = () => {
   const { user } = useAuth();
   const { profile } = useProfile();
+  const { selectedCompany } = useCompany();
   const { toast } = useToast();
-  const { showPaywall, setShowPaywall, checkAndProceed } = useGenerationLimit("letterhead");
   const { requireAuth, gateDialog } = useAuthGate("create your letterhead");
-  const { canUseFeature, isPaid } = useSubscription();
-  const [showUpgrade, setShowUpgrade] = useState(false);
   const [letterheads, setLetterheads] = useState<any[]>([]);
   const [editing, setEditing] = useState<LetterheadForm | null>(null);
   const [previewing, setPreviewing] = useState(false);
@@ -74,17 +74,19 @@ const LetterheadPage = () => {
   const [showSendDialog, setShowSendDialog] = useState(false);
 
   const fetchLetterheads = async () => {
-    if (!user) return;
-    const { data } = await supabase.from("letterheads").select("*").eq("user_id", user.id).order("created_at", { ascending: false });
+    if (!user || !selectedCompany) return;
+    const { data } = await supabase.from("letterheads").select("*").eq("user_id", user.id).eq("company_id", selectedCompany.id).order("created_at", { ascending: false });
     if (data) setLetterheads(data);
   };
 
-  useEffect(() => { fetchLetterheads(); }, [user]);
+  useEffect(() => { fetchLetterheads(); }, [user, selectedCompany?.id]);
 
   const saveLetterhead = async () => {
     if (!editing || !user) return;
     const payload = {
       user_id: user.id,
+      company_id: editing.company_id,
+      company_snapshot: editing.company_snapshot,
       title: editing.title,
       body: editing.body,
       recipient_name: editing.recipient_name,
@@ -123,6 +125,8 @@ const LetterheadPage = () => {
   const loadLetterhead = (l: any) => {
     setEditing({
       id: l.id,
+      company_id: l.company_id || selectedCompany!.id,
+      company_snapshot: l.company_snapshot || createCompanySnapshot(selectedCompany!),
       title: l.title || "",
       body: l.body || "",
       recipient_name: l.recipient_name || "",
@@ -163,6 +167,7 @@ const LetterheadPage = () => {
 
   // Preview mode
   if (previewing && editing) {
+    const documentProfile = profileFromSnapshot(editing.company_snapshot, profile);
     return (
       <div className="space-y-4">
         <div className="flex gap-2 flex-wrap items-center">
@@ -175,7 +180,7 @@ const LetterheadPage = () => {
               requireAuth(() => downloadDocumentPDF(
                 {
                   type: "letterhead",
-                  profile,
+                  profile: documentProfile,
                   recipientName: editing.recipient_name,
                   recipientTitle: editing.recipient_title,
                   recipientCompany: editing.recipient_company,
@@ -189,7 +194,6 @@ const LetterheadPage = () => {
                   senderName: editing.sender_name,
                   senderTitle: editing.sender_title,
                   colorOverride: previewColor || undefined,
-                  watermark: !isPaid,
                   signatureUrl: editing.signature_url || undefined,
                 },
                 `letterhead-${editing.title}`
@@ -221,7 +225,7 @@ const LetterheadPage = () => {
             signatureUrl={editing.signature_url || undefined}
             colorOverride={previewColor || undefined}
             title={editing.title}
-            profile={profile}
+            profile={documentProfile}
             onClose={() => setShowSendDialog(false)}
           />
         )}
@@ -250,7 +254,7 @@ const LetterheadPage = () => {
         <div className="rounded-lg overflow-hidden border border-border shadow-lg">
           <LetterheadPreview
             id="letterhead-preview"
-            profile={profile}
+            profile={documentProfile}
             recipientName={editing.recipient_name}
             recipientTitle={editing.recipient_title}
             recipientCompany={editing.recipient_company}
@@ -377,29 +381,9 @@ const LetterheadPage = () => {
         </div>
 
         <div className="flex gap-2">
-          {gateDialog}<Button onClick={() => requireAuth(() => checkAndProceed(saveLetterhead))}><Save className="h-4 w-4 mr-1" /> Save</Button>
+          {gateDialog}<Button onClick={() => requireAuth(saveLetterhead)}><Save className="h-4 w-4 mr-1" /> Save</Button>
           <Button variant="outline" onClick={() => setPreviewing(true)}>Preview & Download</Button>
         </div>
-        <PaywallDialog open={showPaywall} onOpenChange={setShowPaywall} />
-      </div>
-    );
-  }
-
-  // Feature lock check
-  if (!canUseFeature("letterheads")) {
-    return (
-      <div className="space-y-6">
-        <h1 className="text-2xl font-bold">Letterheads</h1>
-        <DocumentPageAds />
-        <div className="rounded-xl border border-border bg-card p-12 text-center">
-          <Mail className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-          <h2 className="text-lg font-bold mb-2">Letterheads require Silver plan or higher</h2>
-          <p className="text-sm text-muted-foreground mb-6 max-w-xs mx-auto">
-            Upgrade to create professional branded letterheads with AI drafting.
-          </p>
-          <Button onClick={() => setShowUpgrade(true)}>Upgrade Plan</Button>
-        </div>
-        <UpgradeDialog open={showUpgrade} onOpenChange={setShowUpgrade} feature="Letterheads" requiredPlan="Silver" />
       </div>
     );
   }
@@ -410,7 +394,7 @@ const LetterheadPage = () => {
     <div className="space-y-6 flex-1 min-w-0">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Letterheads</h1>
-        <Button onClick={() => requireAuth(() => setEditing(emptyLetterhead()))}><Plus className="h-4 w-4 mr-1" /> New Letterhead</Button>{gateDialog}
+        <Button onClick={() => requireAuth(() => setEditing(emptyLetterhead(selectedCompany!)))}><Plus className="h-4 w-4 mr-1" /> New Letterhead</Button>{gateDialog}
       </div>
       {letterheads.length === 0 ? (
         <div className="rounded-xl border border-border bg-card p-16 flex flex-col items-center justify-center text-center space-y-6">
@@ -434,7 +418,7 @@ const LetterheadPage = () => {
             <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-muted/50"><Download className="h-3.5 w-3.5" /> PDF Export</span>
             <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-muted/50"><Send className="h-3.5 w-3.5" /> Email Direct</span>
           </div>
-          <Button size="lg" className="mt-2" onClick={() => requireAuth(() => setEditing(emptyLetterhead()))}>
+          <Button size="lg" className="mt-2" onClick={() => requireAuth(() => setEditing(emptyLetterhead(selectedCompany!)))}>
             <Plus className="h-4 w-4 mr-2" /> Create Your First Letterhead
           </Button>
         </div>
@@ -459,7 +443,6 @@ const LetterheadPage = () => {
         </div>
       )}
     </div>
-    <DocumentPageAds />
     </div>
   );
 };

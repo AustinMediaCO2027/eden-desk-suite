@@ -141,6 +141,7 @@ export type Database = {
       clients: {
         Row: {
           address: string | null
+          company_id: string | null
           created_at: string | null
           email: string | null
           id: string
@@ -152,6 +153,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           address?: string | null
+          company_id?: string | null
           created_at?: string | null
           email?: string | null
           id?: string
@@ -162,6 +164,7 @@ export type Database = {
         }
         Update: {
           address?: string | null
+          company_id?: string | null
           created_at?: string | null
           email?: string | null
           id?: string
@@ -170,7 +173,15 @@ export type Database = {
           updated_at?: string | null
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "clients_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       commissions: {
         Row: {
@@ -221,10 +232,84 @@ export type Database = {
           },
         ]
       }
+      companies: {
+        Row: {
+          bank_account_holder: string | null
+          bank_account_number: string | null
+          bank_account_type: string | null
+          bank_branch_code: string | null
+          bank_name: string | null
+          brand_color: string | null
+          company_address: string | null
+          company_alt_phone: string | null
+          company_email: string | null
+          company_name: string
+          company_phone: string | null
+          company_website: string | null
+          created_at: string
+          id: string
+          logo_url: string | null
+          registration_number: string | null
+          slug: string
+          template_style: string | null
+          updated_at: string
+          user_id: string
+          vat_number: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          bank_account_holder?: string | null
+          bank_account_number?: string | null
+          bank_account_type?: string | null
+          bank_branch_code?: string | null
+          bank_name?: string | null
+          brand_color?: string | null
+          company_address?: string | null
+          company_alt_phone?: string | null
+          company_email?: string | null
+          company_name: string
+          company_phone?: string | null
+          company_website?: string | null
+          created_at?: string
+          id?: string
+          logo_url?: string | null
+          registration_number?: string | null
+          slug: string
+          template_style?: string | null
+          updated_at?: string
+          user_id: string
+          vat_number?: string | null
+        }
+        Update: {
+          bank_account_holder?: string | null
+          bank_account_number?: string | null
+          bank_account_type?: string | null
+          bank_branch_code?: string | null
+          bank_name?: string | null
+          brand_color?: string | null
+          company_address?: string | null
+          company_alt_phone?: string | null
+          company_email?: string | null
+          company_name?: string
+          company_phone?: string | null
+          company_website?: string | null
+          created_at?: string
+          id?: string
+          logo_url?: string | null
+          registration_number?: string | null
+          slug?: string
+          template_style?: string | null
+          updated_at?: string
+          user_id?: string
+          vat_number?: string | null
+        }
+        Relationships: []
+      }
       credit_notes: {
         Row: {
           amount: number
           client_name: string
+          company_id: string | null
           created_at: string
           credit_number: string | null
           date: string
@@ -237,6 +322,7 @@ export type Database = {
         Insert: {
           amount?: number
           client_name?: string
+          company_id?: string | null
           created_at?: string
           credit_number?: string | null
           date?: string
@@ -248,6 +334,7 @@ export type Database = {
         Update: {
           amount?: number
           client_name?: string
+          company_id?: string | null
           created_at?: string
           credit_number?: string | null
           date?: string
@@ -256,11 +343,20 @@ export type Database = {
           updated_at?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "credit_notes_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       expenses: {
         Row: {
           category: string
+          company_id: string | null
           created_at: string
           date: string
           description: string | null
@@ -280,6 +376,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           category?: string
+          company_id?: string | null
           created_at?: string
           date?: string
           description?: string | null
@@ -298,6 +395,7 @@ export type Database = {
         }
         Update: {
           category?: string
+          company_id?: string | null
           created_at?: string
           date?: string
           description?: string | null
@@ -316,6 +414,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "expenses_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "expenses_purchase_order_id_fkey"
             columns: ["purchase_order_id"]
             isOneToOne: false
@@ -326,6 +431,7 @@ export type Database = {
       }
       folders: {
         Row: {
+          company_id: string | null
           created_at: string
           id: string
           name: string
@@ -335,6 +441,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          company_id?: string | null
           created_at?: string
           id?: string
           name: string
@@ -343,6 +450,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          company_id?: string | null
           created_at?: string
           id?: string
           name?: string
@@ -351,6 +459,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "folders_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "folders_parent_id_fkey"
             columns: ["parent_id"]
@@ -362,6 +477,7 @@ export type Database = {
       }
       goals: {
         Row: {
+          company_id: string | null
           created_at: string | null
           description: string | null
           id: string
@@ -373,6 +489,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          company_id?: string | null
           created_at?: string | null
           description?: string | null
           id?: string
@@ -383,6 +500,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          company_id?: string | null
           created_at?: string | null
           description?: string | null
           id?: string
@@ -392,13 +510,23 @@ export type Database = {
           updated_at?: string | null
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "goals_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       invoices: {
         Row: {
           client_address: string | null
           client_email: string | null
           client_name: string
+          company_id: string | null
+          company_snapshot: Json | null
           created_at: string | null
           date: string | null
           due_date: string | null
@@ -419,6 +547,8 @@ export type Database = {
           client_address?: string | null
           client_email?: string | null
           client_name?: string
+          company_id?: string | null
+          company_snapshot?: Json | null
           created_at?: string | null
           date?: string | null
           due_date?: string | null
@@ -438,6 +568,8 @@ export type Database = {
           client_address?: string | null
           client_email?: string | null
           client_name?: string
+          company_id?: string | null
+          company_snapshot?: Json | null
           created_at?: string | null
           date?: string | null
           due_date?: string | null
@@ -453,12 +585,22 @@ export type Database = {
           updated_at?: string | null
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "invoices_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       letterheads: {
         Row: {
           body: string | null
           closing: string | null
+          company_id: string | null
+          company_snapshot: Json | null
           created_at: string | null
           date: string | null
           id: string
@@ -480,6 +622,8 @@ export type Database = {
         Insert: {
           body?: string | null
           closing?: string | null
+          company_id?: string | null
+          company_snapshot?: Json | null
           created_at?: string | null
           date?: string | null
           id?: string
@@ -500,6 +644,8 @@ export type Database = {
         Update: {
           body?: string | null
           closing?: string | null
+          company_id?: string | null
+          company_snapshot?: Json | null
           created_at?: string | null
           date?: string | null
           id?: string
@@ -517,11 +663,20 @@ export type Database = {
           updated_at?: string | null
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "letterheads_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       meetings: {
         Row: {
           client_name: string | null
+          company_id: string | null
           created_at: string | null
           date: string
           duration: number | null
@@ -540,6 +695,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           client_name?: string | null
+          company_id?: string | null
           created_at?: string | null
           date?: string
           duration?: number | null
@@ -557,6 +713,7 @@ export type Database = {
         }
         Update: {
           client_name?: string | null
+          company_id?: string | null
           created_at?: string | null
           date?: string
           duration?: number | null
@@ -572,7 +729,15 @@ export type Database = {
           updated_at?: string | null
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "meetings_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       notifications: {
         Row: {
@@ -612,6 +777,7 @@ export type Database = {
         Row: {
           amount: number
           client_name: string
+          company_id: string | null
           created_at: string
           date: string
           id: string
@@ -626,6 +792,7 @@ export type Database = {
         Insert: {
           amount?: number
           client_name?: string
+          company_id?: string | null
           created_at?: string
           date?: string
           id?: string
@@ -639,6 +806,7 @@ export type Database = {
         Update: {
           amount?: number
           client_name?: string
+          company_id?: string | null
           created_at?: string
           date?: string
           id?: string
@@ -650,6 +818,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "payments_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "payments_invoice_id_fkey"
             columns: ["invoice_id"]
@@ -854,6 +1029,7 @@ export type Database = {
       }
       purchase_orders: {
         Row: {
+          company_id: string | null
           created_at: string
           currency: string
           discount_amount: number
@@ -881,6 +1057,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          company_id?: string | null
           created_at?: string
           currency?: string
           discount_amount?: number
@@ -907,6 +1084,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          company_id?: string | null
           created_at?: string
           currency?: string
           discount_amount?: number
@@ -932,13 +1110,23 @@ export type Database = {
           updated_at?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "purchase_orders_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       quotes: {
         Row: {
           client_address: string | null
           client_email: string | null
           client_name: string
+          company_id: string | null
+          company_snapshot: Json | null
           created_at: string | null
           date: string | null
           id: string
@@ -958,6 +1146,8 @@ export type Database = {
           client_address?: string | null
           client_email?: string | null
           client_name?: string
+          company_id?: string | null
+          company_snapshot?: Json | null
           created_at?: string | null
           date?: string | null
           id?: string
@@ -976,6 +1166,8 @@ export type Database = {
           client_address?: string | null
           client_email?: string | null
           client_name?: string
+          company_id?: string | null
+          company_snapshot?: Json | null
           created_at?: string | null
           date?: string | null
           id?: string
@@ -990,7 +1182,15 @@ export type Database = {
           updated_at?: string | null
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "quotes_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       referrals: {
         Row: {
@@ -1107,6 +1307,7 @@ export type Database = {
       tasks: {
         Row: {
           category: string | null
+          company_id: string | null
           created_at: string | null
           date: string | null
           description: string | null
@@ -1128,6 +1329,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           category?: string | null
+          company_id?: string | null
           created_at?: string | null
           date?: string | null
           description?: string | null
@@ -1148,6 +1350,7 @@ export type Database = {
         }
         Update: {
           category?: string | null
+          company_id?: string | null
           created_at?: string | null
           date?: string | null
           description?: string | null
@@ -1168,6 +1371,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "tasks_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "tasks_goal_id_fkey"
             columns: ["goal_id"]
             isOneToOne: false
@@ -1178,6 +1388,7 @@ export type Database = {
       }
       user_files: {
         Row: {
+          company_id: string | null
           created_at: string
           file_name: string
           file_size: number
@@ -1192,6 +1403,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          company_id?: string | null
           created_at?: string
           file_name: string
           file_size?: number
@@ -1205,6 +1417,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          company_id?: string | null
           created_at?: string
           file_name?: string
           file_size?: number
@@ -1218,6 +1431,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "user_files_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "user_files_folder_id_fkey"
             columns: ["folder_id"]

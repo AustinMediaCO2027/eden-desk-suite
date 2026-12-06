@@ -1,4 +1,3 @@
-import { AdBanner } from "@/components/ads/AdBanner";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
@@ -18,12 +17,10 @@ import {
   Building2,
   Handshake,
 } from "lucide-react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { useToast } from "@/hooks/use-toast";
 import { Checkbox } from "@/components/ui/checkbox";
 import { format } from "date-fns";
-import { useSubscription } from "@/hooks/useSubscription";
 import { useCurrency } from "@/hooks/useCurrency";
 
 interface Invoice {
@@ -44,11 +41,8 @@ interface Task {
 
 const DashboardHome = () => {
   const { user } = useAuth();
-  const { profile, refetch } = useProfile();
-  const { currentPlan, planDisplayName } = useSubscription();
+  const { profile } = useProfile();
   const { convert } = useCurrency();
-  const { toast } = useToast();
-  const [searchParams, setSearchParams] = useSearchParams();
   const [stats, setStats] = useState({
     outstanding: 0,
     dueSoon: 0,
@@ -59,32 +53,16 @@ const DashboardHome = () => {
   const [tasks, setTasks] = useState<Task[]>([]);
   
 
-  // Handle payment return from PayFast
-  useEffect(() => {
-    const paymentStatus = searchParams.get("payment");
-    const plan = searchParams.get("plan");
-    if (paymentStatus === "success" && plan) {
-      toast({
-        title: "Payment received!",
-        description: `Your ${plan.charAt(0).toUpperCase() + plan.slice(1)} plan is being activated. It may take a moment to reflect.`,
-      });
-      setSearchParams({}, { replace: true });
-      const interval = setInterval(() => {
-        refetch?.();
-      }, 3000);
-      setTimeout(() => clearInterval(interval), 30000);
-    }
-  }, []);
-
   // Fetch dashboard data
   useEffect(() => {
-    if (!user) return;
+    if (!user || !profile) return;
 
     const fetchData = async () => {
       const { data: invData } = await supabase
         .from("invoices")
         .select("id, invoice_number, status, date, client_name, total")
         .eq("user_id", user.id)
+        .eq("company_id", profile.id)
         .order("created_at", { ascending: false })
         .limit(8);
 
@@ -94,6 +72,7 @@ const DashboardHome = () => {
         .from("tasks")
         .select("id, title, date, status")
         .eq("user_id", user.id)
+        .eq("company_id", profile.id)
         .eq("status", "pending")
         .order("date", { ascending: true })
         .limit(5);
@@ -135,7 +114,7 @@ const DashboardHome = () => {
     };
 
     fetchData();
-  }, [user]);
+  }, [user, profile?.id]);
 
   const formatCurrency = (val: number) => convert(val);
 
@@ -210,21 +189,6 @@ const DashboardHome = () => {
   return (
     <div className="h-full">
 
-      {/* Plan Badge */}
-      {currentPlan !== "free" && (
-        <div className="flex items-center gap-3 flex-wrap mb-2">
-          <span className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full ${
-            currentPlan === "premium" || currentPlan === "yearly"
-              ? "bg-foreground text-background"
-              : currentPlan === "silver"
-              ? "bg-foreground/10 text-foreground border border-border"
-              : "bg-secondary text-muted-foreground"
-          }`}>
-            {planDisplayName} Plan
-          </span>
-        </div>
-      )}
-
       {/* Header */}
       <div className="pb-1">
         <div className="flex items-start justify-between">
@@ -244,12 +208,6 @@ const DashboardHome = () => {
             </Button>
           </Link>
         </div>
-      </div>
-
-      {/* Ad units (free plan only) */}
-      <div className="flex flex-col lg:flex-row gap-4 items-start pt-3">
-        <AdBanner slot="728x90" className="lg:mx-0" />
-        <AdBanner slot="160x300" className="lg:mx-0" />
       </div>
 
       <div className="py-4 space-y-4">
@@ -400,9 +358,6 @@ const DashboardHome = () => {
         </div>
       </div>
 
-      <div className="pb-6 pt-2">
-        <AdBanner slot="320x50" />
-      </div>
     </div>
   );
 };

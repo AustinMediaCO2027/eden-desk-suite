@@ -3,7 +3,7 @@ import App from "./App.tsx";
 import "./index.css";
 
 /** Bump this string to force every visitor's browser to drop stale caches. */
-const CACHE_RELEASE = "2026-08-08-no-trial-final-2";
+const CACHE_RELEASE = "2026-12-06-private-companies-1";
 
 const unregisterServiceWorkers = async () => {
   if (!("serviceWorker" in navigator)) return false;

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { useCompany } from "@/hooks/useCompany";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Upload, Image } from "lucide-react";
@@ -11,27 +12,27 @@ interface LogoUploadWidgetProps {
 
 const LogoUploadWidget = ({ logoUrl }: LogoUploadWidgetProps) => {
   const { user } = useAuth();
+  const { selectedCompany, refreshCompanies } = useCompany();
   const { toast } = useToast();
   const [uploading, setUploading] = useState(false);
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file || !user) return;
+    if (!file || !user || !selectedCompany) return;
     setUploading(true);
     const ext = file.name.split(".").pop();
-    const path = `${user.id}/logo.${ext}`;
+    const path = `${user.id}/${selectedCompany.id}/logo.${ext}`;
     const { error: uploadError } = await supabase.storage.from("logos").upload(path, file, { upsert: true });
     if (uploadError) {
       toast({ title: "Upload failed", description: uploadError.message, variant: "destructive" });
       setUploading(false);
       return;
     }
-    const { data } = await supabase.storage.from("logos").createSignedUrl(path, 60 * 60 * 24 * 365);
-    const logoUrl = data?.signedUrl || "";
-    await supabase.from("profiles").update({ logo_url: logoUrl }).eq("user_id", user.id);
+    const { data } = supabase.storage.from("logos").getPublicUrl(path);
+    await supabase.from("companies").update({ logo_url: data.publicUrl }).eq("id", selectedCompany.id).eq("user_id", user.id);
+    await refreshCompanies();
     toast({ title: "Logo uploaded successfully" });
     setUploading(false);
-    window.location.reload();
   };
 
   return (

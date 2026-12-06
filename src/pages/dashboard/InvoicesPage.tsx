@@ -1,4 +1,3 @@
-import { DocumentPageAds } from "@/components/ads/AdBanner";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -17,13 +16,14 @@ import { downloadDocumentPDF } from "@/lib/pdf";
 import DocumentPreview, { INVOICE_TEMPLATE_OPTIONS, COLOR_OPTIONS } from "@/components/templates/DocumentPreview";
 import SendDocumentDialog from "@/components/dashboard/SendDocumentDialog";
 import type { Json } from "@/integrations/supabase/types";
-import { useGenerationLimit } from "@/hooks/useGenerationLimit";
-import PaywallDialog from "@/components/PaywallDialog";
-import { useSubscription } from "@/hooks/useSubscription";
 import { useAuthGate } from "@/components/SignInPromptDialog";
+import { useCompany } from "@/hooks/useCompany";
+import { createCompanySnapshot, profileFromSnapshot } from "@/lib/company-profile";
 
 interface InvoiceForm {
   id?: string;
+  company_id: string;
+  company_snapshot: Json;
   invoice_number: string;
   client_name: string;
   client_email: string;
@@ -36,7 +36,9 @@ interface InvoiceForm {
   status: string;
 }
 
-const emptyInvoice = (): InvoiceForm => ({
+const emptyInvoice = (company: NonNullable<ReturnType<typeof useCompany>["selectedCompany"]>): InvoiceForm => ({
+  company_id: company.id,
+  company_snapshot: createCompanySnapshot(company),
   invoice_number: `INV-${Date.now().toString().slice(-6)}`,
   client_name: "",
   client_email: "",
@@ -52,10 +54,9 @@ const emptyInvoice = (): InvoiceForm => ({
 const InvoicesPage = () => {
   const { user } = useAuth();
   const { profile } = useProfile();
+  const { selectedCompany } = useCompany();
   const { toast } = useToast();
-  const { showPaywall, setShowPaywall, checkAndProceed } = useGenerationLimit("invoice");
   const { requireAuth, gateDialog } = useAuthGate("create your invoice");
-  const { isPaid } = useSubscription();
   const [invoices, setInvoices] = useState<any[]>([]);
   const [editing, setEditing] = useState<InvoiceForm | null>(null);
   const [previewing, setPreviewing] = useState(false);
@@ -64,16 +65,17 @@ const InvoicesPage = () => {
   const [previewColor, setPreviewColor] = useState<string>("");
 
   const fetchInvoices = async () => {
-    if (!user) return;
+    if (!user || !selectedCompany) return;
     const { data } = await supabase
       .from("invoices")
       .select("*")
       .eq("user_id", user.id)
+      .eq("company_id", selectedCompany.id)
       .order("created_at", { ascending: false });
     if (data) setInvoices(data);
   };
 
-  useEffect(() => { fetchInvoices(); }, [user]);
+  useEffect(() => { fetchInvoices(); }, [user, selectedCompany?.id]);
 
   const updateItem = (index: number, field: keyof LineItem, value: string | number) => {
     if (!editing) return;
@@ -90,6 +92,8 @@ const InvoicesPage = () => {
     const { subtotal, taxAmount, total } = calculateTotals(editing.items, editing.tax_rate);
     const payload = {
       user_id: user.id,
+      company_id: editing.company_id,
+      company_snapshot: editing.company_snapshot,
       invoice_number: editing.invoice_number,
       client_name: editing.client_name,
       client_email: editing.client_email,
@@ -129,6 +133,8 @@ const InvoicesPage = () => {
   const loadInvoice = (inv: any) => {
     setEditing({
       id: inv.id,
+      company_id: inv.company_id || selectedCompany!.id,
+      company_snapshot: inv.company_snapshot || createCompanySnapshot(selectedCompany!),
       invoice_number: inv.invoice_number,
       client_name: inv.client_name,
       client_email: inv.client_email || "",
@@ -144,7 +150,8 @@ const InvoicesPage = () => {
 
   // Preview mode
   if (previewing && editing) {
-    const activeTemplate = previewTemplate || profile?.template_style || "template1";
+    const documentProfile = profileFromSnapshot(editing.company_snapshot, profile);
+    const activeTemplate = previewTemplate || documentProfile?.template_style || "template1";
     return (
       <div className="space-y-4">
         <div className="flex gap-2 flex-wrap items-center">
@@ -157,7 +164,7 @@ const InvoicesPage = () => {
               requireAuth(() => downloadDocumentPDF(
                 {
                   type: "invoice",
-                  profile,
+                  profile: documentProfile,
                   templateStyle: activeTemplate,
                   documentNumber: editing.invoice_number,
                   date: editing.date,
@@ -170,7 +177,6 @@ const InvoicesPage = () => {
                   notes: editing.notes,
                   status: editing.status,
                   colorOverride: previewColor || undefined,
-                  watermark: !isPaid,
                 },
                 `invoice-${editing.invoice_number}`
               ))
@@ -199,7 +205,7 @@ const InvoicesPage = () => {
             dueDate={editing.due_date}
             notes={editing.notes}
             status={editing.status}
-            profile={profile}
+            profile={documentProfile}
             onClose={() => setShowSendDialog(false)}
           />
         )}
@@ -246,7 +252,7 @@ const InvoicesPage = () => {
             id="invoice-preview"
             templateStyle={activeTemplate}
             type="invoice"
-            profile={profile}
+            profile={documentProfile}
             documentNumber={editing.invoice_number}
             date={editing.date}
             dueDate={editing.due_date}
@@ -373,10 +379,9 @@ const InvoicesPage = () => {
         </div>
 
         <div className="flex gap-2">
-          {gateDialog}<Button onClick={() => requireAuth(() => checkAndProceed(saveInvoice))}><Save className="h-4 w-4 mr-1" /> Save</Button>
+          {gateDialog}<Button onClick={() => requireAuth(saveInvoice)}><Save className="h-4 w-4 mr-1" /> Save</Button>
           <Button variant="outline" onClick={() => setPreviewing(true)}>Preview & Download</Button>
         </div>
-        <PaywallDialog open={showPaywall} onOpenChange={setShowPaywall} />
       </div>
     );
   }
@@ -387,7 +392,7 @@ const InvoicesPage = () => {
     <div className="space-y-6 flex-1 min-w-0">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Invoices</h1>
-        <Button onClick={() => requireAuth(() => setEditing(emptyInvoice()))}><Plus className="h-4 w-4 mr-1" /> New Invoice</Button>{gateDialog}
+        <Button onClick={() => requireAuth(() => setEditing(emptyInvoice(selectedCompany!)))}><Plus className="h-4 w-4 mr-1" /> New Invoice</Button>{gateDialog}
       </div>
 
       {invoices.length === 0 ? (
@@ -409,7 +414,7 @@ const InvoicesPage = () => {
                     {inv.status}
                   </span>
                 </div>
-                <Button variant="ghost" size="sm" title="Duplicate" onClick={(e) => { e.stopPropagation(); setEditing({ ...emptyInvoice(), client_name: inv.client_name, client_email: inv.client_email || "", client_address: inv.client_address || "", items: (inv.items as LineItem[]) || [emptyLineItem()], tax_rate: inv.tax_rate ?? 15, notes: inv.notes || "", status: "draft" }); }}>
+                <Button variant="ghost" size="sm" title="Duplicate" onClick={(e) => { e.stopPropagation(); setEditing({ ...emptyInvoice(selectedCompany!), client_name: inv.client_name, client_email: inv.client_email || "", client_address: inv.client_address || "", items: (inv.items as LineItem[]) || [emptyLineItem()], tax_rate: inv.tax_rate ?? 15, notes: inv.notes || "", status: "draft" }); }}>
                   <Copy className="h-4 w-4" />
                 </Button>
                 <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); loadInvoice(inv); setPreviewing(true); }}>
@@ -424,7 +429,6 @@ const InvoicesPage = () => {
         </div>
       )}
     </div>
-    <DocumentPageAds />
     </div>
   );
 };

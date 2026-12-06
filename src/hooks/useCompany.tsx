@@ -1,0 +1,200 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+
+export interface Company {
+  id: string;
+  user_id: string;
+  slug: string;
+  company_name: string;
+  company_email: string | null;
+  company_phone: string | null;
+  company_alt_phone: string | null;
+  company_address: string | null;
+  company_website: string | null;
+  logo_url: string | null;
+  registration_number: string | null;
+  vat_number: string | null;
+  brand_color: string | null;
+  template_style: string | null;
+  bank_name: string | null;
+  bank_account_holder: string | null;
+  bank_account_number: string | null;
+  bank_branch_code: string | null;
+  bank_account_type: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+type CompanySeed = Omit<Company, "id" | "created_at" | "updated_at">;
+
+const COMPANY_SEEDS: CompanySeed[] = [
+  {
+    user_id: "",
+    slug: "kzn-executive-protection",
+    company_name: "KZN Executive Protection",
+    company_email: "kznexecutiveprotection@gmail.com",
+    company_phone: "082 283 2402",
+    company_alt_phone: "031 902 1457",
+    company_address: "70 Inwabi Road, Isipingo, KwaZulu-Natal, 4133",
+    company_website: null,
+    logo_url: "https://ezbgywgmcowmhwmyrldm.supabase.co/storage/v1/object/public/logos/companies%2Fkzn-executive-protection.jpg",
+    registration_number: null,
+    vat_number: null,
+    brand_color: null,
+    template_style: null,
+    bank_name: "First National Bank (FNB)",
+    bank_account_holder: null,
+    bank_account_number: "63038556403",
+    bank_branch_code: "260225",
+    bank_account_type: null,
+  },
+  {
+    user_id: "",
+    slug: "z-boyz-towing-recovery",
+    company_name: "Z Boyz Towing & Recovery",
+    company_email: "zboyztowing@yahoo.com",
+    company_phone: "082 283 2402",
+    company_alt_phone: "081 560 9824",
+    company_address: "S261 Umlazi Township, Umlazi, KwaZulu-Natal, 4066",
+    company_website: null,
+    logo_url: "https://ezbgywgmcowmhwmyrldm.supabase.co/storage/v1/object/public/logos/companies%2Fz-boyz-towing-recovery.png",
+    registration_number: null,
+    vat_number: null,
+    brand_color: null,
+    template_style: null,
+    bank_name: null,
+    bank_account_holder: null,
+    bank_account_number: null,
+    bank_branch_code: null,
+    bank_account_type: null,
+  },
+];
+
+interface CompanyContextValue {
+  companies: Company[];
+  selectedCompany: Company | null;
+  loading: boolean;
+  isOwner: boolean;
+  error: string | null;
+  selectCompany: (company: Company) => void;
+  clearSelectedCompany: () => void;
+  refreshCompanies: () => Promise<void>;
+}
+
+const CompanyContext = createContext<CompanyContextValue | null>(null);
+const selectionKey = (userId: string) => `eden-selected-company:${userId}`;
+
+export const CompanyProvider = ({ children }: { children: React.ReactNode }) => {
+  const { user, loading: authLoading } = useAuth();
+  const [companies, setCompanies] = useState<Company[]>([]);
+  const [selectedCompany, setSelectedCompany] = useState<Company | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [isOwner, setIsOwner] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const refreshCompanies = useCallback(async () => {
+    if (!user) {
+      setCompanies([]);
+      setSelectedCompany(null);
+      setIsOwner(false);
+      setLoading(false);
+      setError(null);
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+
+    const { data: adminRole, error: roleError } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", user.id)
+      .eq("role", "admin")
+      .maybeSingle();
+
+    if (roleError || !adminRole) {
+      setIsOwner(false);
+      setCompanies([]);
+      setSelectedCompany(null);
+      setError(roleError?.message || null);
+      setLoading(false);
+      return;
+    }
+
+    setIsOwner(true);
+    let { data, error: companyError } = await supabase
+      .from("companies")
+      .select("*")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: true });
+
+    if (!companyError) {
+      const existing = (data || []) as Company[];
+      const missing = COMPANY_SEEDS.filter((seed) => !existing.some((company) => company.slug === seed.slug));
+      if (missing.length) {
+        const { error: insertError } = await supabase
+          .from("companies")
+          .insert(missing.map((seed) => ({ ...seed, user_id: user.id })));
+        if (insertError) companyError = insertError;
+        else {
+          const refreshed = await supabase
+            .from("companies")
+            .select("*")
+            .eq("user_id", user.id)
+            .order("created_at", { ascending: true });
+          data = refreshed.data;
+          companyError = refreshed.error;
+        }
+      }
+    }
+
+    if (companyError) {
+      setError(companyError.message);
+      setCompanies([]);
+      setSelectedCompany(null);
+      setLoading(false);
+      return;
+    }
+
+    const rows = (data || []) as Company[];
+    setCompanies(rows);
+    const savedId = sessionStorage.getItem(selectionKey(user.id));
+    setSelectedCompany(rows.find((company) => company.id === savedId) || null);
+    setLoading(false);
+  }, [user]);
+
+  useEffect(() => {
+    if (!authLoading) void refreshCompanies();
+  }, [authLoading, refreshCompanies]);
+
+  const selectCompany = useCallback((company: Company) => {
+    if (!user) return;
+    sessionStorage.setItem(selectionKey(user.id), company.id);
+    setSelectedCompany(company);
+  }, [user]);
+
+  const clearSelectedCompany = useCallback(() => {
+    if (user) sessionStorage.removeItem(selectionKey(user.id));
+    setSelectedCompany(null);
+  }, [user]);
+
+  const value = useMemo(() => ({
+    companies,
+    selectedCompany,
+    loading: authLoading || loading,
+    isOwner,
+    error,
+    selectCompany,
+    clearSelectedCompany,
+    refreshCompanies,
+  }), [companies, selectedCompany, authLoading, loading, isOwner, error, selectCompany, clearSelectedCompany, refreshCompanies]);
+
+  return <CompanyContext.Provider value={value}>{children}</CompanyContext.Provider>;
+};
+
+export const useCompany = () => {
+  const context = useContext(CompanyContext);
+  if (!context) throw new Error("useCompany must be used within CompanyProvider");
+  return context;
+};

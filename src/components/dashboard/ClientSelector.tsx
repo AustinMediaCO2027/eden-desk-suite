@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { useCompany } from "@/hooks/useCompany";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,6 +21,7 @@ interface ClientSelectorProps {
 
 const ClientSelector = ({ onSelect }: ClientSelectorProps) => {
   const { user } = useAuth();
+  const { selectedCompany } = useCompany();
   const [clients, setClients] = useState<Client[]>([]);
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -27,24 +29,26 @@ const ClientSelector = ({ onSelect }: ClientSelectorProps) => {
   const [showNew, setShowNew] = useState(false);
 
   const fetchClients = async () => {
-    if (!user) return;
+    if (!user || !selectedCompany) return;
     const { data } = await supabase
       .from("clients")
       .select("*")
       .eq("user_id", user.id)
+      .eq("company_id", selectedCompany.id)
       .order("name");
     if (data) setClients(data as Client[]);
   };
 
   useEffect(() => {
     if (open) fetchClients();
-  }, [open, user]);
+  }, [open, user, selectedCompany?.id]);
 
   const saveNewClient = async () => {
-    if (!user || !newClient.name.trim()) return;
+    if (!user || !selectedCompany || !newClient.name.trim()) return;
     setSaving(true);
     const { error } = await supabase.from("clients").insert({
       user_id: user.id,
+      company_id: selectedCompany.id,
       name: newClient.name,
       email: newClient.email,
       phone: newClient.phone,

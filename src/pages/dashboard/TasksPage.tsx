@@ -1,6 +1,4 @@
 import { useState, useEffect } from "react";
-import { useAuth } from "@/hooks/useAuth";
-import { useProfile } from "@/hooks/useProfile";
 import { useTasks, useMeetings, useGoals } from "@/hooks/useTasks";
 import type { Task, Meeting, Goal } from "@/hooks/useTasks";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -12,11 +10,9 @@ import { MeetingsView } from "@/components/tasks/MeetingsView";
 import { CreateTaskDialog } from "@/components/tasks/CreateTaskDialog";
 import { CreateMeetingDialog } from "@/components/tasks/CreateMeetingDialog";
 import { CreateGoalDialog } from "@/components/tasks/CreateGoalDialog";
-import PaywallDialog from "@/components/PaywallDialog";
 import { CalendarDays, ListTodo, Target, Users, LayoutGrid } from "lucide-react";
 
 const TasksPage = () => {
-  const { profile } = useProfile();
   const { tasks, createTask, updateTask, deleteTask } = useTasks();
   const { meetings, createMeeting, updateMeeting, deleteMeeting } = useMeetings();
   const { goals, createGoal, updateGoal, deleteGoal } = useGoals();
@@ -29,13 +25,7 @@ const TasksPage = () => {
   const [editingMeeting, setEditingMeeting] = useState<Meeting | null>(null);
   const [editingGoal, setEditingGoal] = useState<Goal | null>(null);
   const [initialTaskDate, setInitialTaskDate] = useState<string | undefined>();
-  const [showPaywall, setShowPaywall] = useState(false);
-
-  const plan = profile?.subscription_plan || "free";
-  const hasTaskAccess = ["premium", "yearly"].includes(plan);
-  const hasMeetingAccess = hasTaskAccess;
-  const hasGoalAccess = ["premium", "yearly"].includes(plan);
-  const hasAIAccess = ["premium", "yearly"].includes(plan);
+  const hasGoalAccess = true;
 
   // Auto-mark overdue
   useEffect(() => {
@@ -46,21 +36,6 @@ const TasksPage = () => {
       }
     });
   }, [tasks]);
-
-  if (!hasTaskAccess) {
-    return (
-      <div className="p-6 md:p-8">
-        <div className="max-w-lg mx-auto text-center py-20">
-          <CalendarDays className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-          <h2 className="text-xl font-bold mb-2">Task Management</h2>
-          <p className="text-muted-foreground text-sm mb-6">
-            Upgrade to Silver plan or higher to access task management, meetings, and more.
-          </p>
-          <PaywallDialog open={true} onOpenChange={() => {}} />
-        </div>
-      </div>
-    );
-  }
 
   const handleToggleTask = async (id: string, currentStatus: string) => {
     const newStatus = currentStatus === "completed" ? "not_started" : "completed";
@@ -99,10 +74,6 @@ const TasksPage = () => {
   };
 
   const handleAddGoal = () => {
-    if (!hasGoalAccess) {
-      setShowPaywall(true);
-      return;
-    }
     setEditingGoal(null);
     setGoalDialogOpen(true);
   };
@@ -136,18 +107,9 @@ const TasksPage = () => {
               key={tab.value}
               value={tab.value}
               className="gap-1.5 text-xs data-[state=active]:bg-background"
-              onClick={() => {
-                if (tab.premium && !hasGoalAccess) {
-                  setShowPaywall(true);
-                }
-              }}
-              disabled={tab.premium && !hasGoalAccess}
             >
               <tab.icon className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">{tab.label}</span>
-              {tab.premium && !hasGoalAccess && (
-                <span className="text-[9px] bg-foreground text-background rounded px-1 py-0.5 font-bold ml-0.5">PRO</span>
-              )}
             </TabsTrigger>
           ))}
         </TabsList>
@@ -230,7 +192,6 @@ const TasksPage = () => {
         editGoal={editingGoal}
       />
 
-      <PaywallDialog open={showPaywall} onOpenChange={setShowPaywall} />
     </div>
   );
 };

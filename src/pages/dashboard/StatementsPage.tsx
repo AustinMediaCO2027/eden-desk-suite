@@ -3,13 +3,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { useToast } from "@/hooks/use-toast";
-import { useSubscription } from "@/hooks/useSubscription";
 import { useAuthGate } from "@/components/SignInPromptDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import UpgradeDialog from "@/components/UpgradeDialog";
 import SendAttachmentDialog from "@/components/dashboard/SendAttachmentDialog";
 import StatementPrint from "@/components/print/StatementPrint";
 import { createPrintNode, downloadReportPdf, generateReportPdfBase64 } from "@/lib/report-pdf";
@@ -23,7 +21,7 @@ import {
   toISODate,
   type DateRangePreset,
 } from "@/lib/accounting-utils";
-import { Download, FileText, Mail } from "lucide-react";
+import { Download, Mail } from "lucide-react";
 
 interface ClientOption {
   id: string;
@@ -36,10 +34,7 @@ const StatementsPage = () => {
   const { user } = useAuth();
   const { profile } = useProfile();
   const { toast } = useToast();
-  const { canUseFeature, loading: planLoading } = useSubscription();
   const { requireAuth, gateDialog, isGuest } = useAuthGate("generate client statements");
-
-  const allowed = canUseFeature("clientStatements");
 
   const [clients, setClients] = useState<ClientOption[]>([]);
   const [invoices, setInvoices] = useState<StatementInvoice[]>([]);
@@ -50,24 +45,24 @@ const StatementsPage = () => {
   const [customFrom, setCustomFrom] = useState(toISODate(new Date()));
   const [customTo, setCustomTo] = useState(toISODate(new Date()));
   const [loading, setLoading] = useState(true);
-  const [showUpgrade, setShowUpgrade] = useState(false);
   const [sending, setSending] = useState(false);
 
   useEffect(() => {
     const load = async () => {
-      if (!user || !allowed) {
+      if (!user || !profile) {
         setLoading(false);
         return;
       }
       setLoading(true);
       const [clientsRes, invoicesRes, paymentsRes, creditsRes] = await Promise.all([
-        supabase.from("clients").select("id, name, email, address").eq("user_id", user.id).order("name"),
+        supabase.from("clients").select("id, name, email, address").eq("user_id", user.id).eq("company_id", profile.id).order("name"),
         supabase
           .from("invoices")
           .select("id, invoice_number, client_name, date, due_date, total, status")
-          .eq("user_id", user.id),
-        supabase.from("payments").select("*").eq("user_id", user.id),
-        supabase.from("credit_notes").select("*").eq("user_id", user.id),
+          .eq("user_id", user.id)
+          .eq("company_id", profile.id),
+        supabase.from("payments").select("*").eq("user_id", user.id).eq("company_id", profile.id),
+        supabase.from("credit_notes").select("*").eq("user_id", user.id).eq("company_id", profile.id),
       ]);
 
       setClients((clientsRes.data as ClientOption[]) || []);
@@ -77,7 +72,7 @@ const StatementsPage = () => {
       setLoading(false);
     };
     load();
-  }, [user, allowed]);
+  }, [user, profile?.id]);
 
   const invoiceClientNames = useMemo(() => {
     const names = new Set<string>();
@@ -124,26 +119,6 @@ const StatementsPage = () => {
     });
     if (!ok) toast({ title: "Download failed", description: "Please try again.", variant: "destructive" });
   };
-
-  if (!planLoading && !allowed) {
-    return (
-      <div className="space-y-6">
-        <h1 className="text-2xl font-bold">Client Statements</h1>
-        <div className="rounded-xl border border-border bg-card p-10 text-center">
-          <FileText className="mx-auto mb-3 h-10 w-10 text-muted-foreground" />
-          <h2 className="text-lg font-semibold">Client Statements are a Silver feature</h2>
-          <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-            Produce running-balance statements with opening balance, invoices, payments and credit notes — then email
-            them straight to your client.
-          </p>
-          <Button className="mt-5" onClick={() => setShowUpgrade(true)}>
-            Upgrade to unlock
-          </Button>
-        </div>
-        <UpgradeDialog open={showUpgrade} onOpenChange={setShowUpgrade} feature="Client Statements" requiredPlan="Silver" />
-      </div>
-    );
-  }
 
   return (
     <div className="space-y-6">

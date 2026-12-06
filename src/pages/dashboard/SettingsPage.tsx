@@ -135,6 +135,7 @@ const SettingsPage = () => {
     company_name: "",
     company_email: "",
     company_phone: "",
+    company_alt_phone: "",
     company_address: "",
     company_website: "",
     registration_number: "",
@@ -154,7 +155,8 @@ const SettingsPage = () => {
       setForm({
         company_name: profile.company_name || "",
         company_email: profile.company_email || "",
-        company_phone: profile.company_phone || "",
+        company_phone: profile.company_primary_phone || profile.company_phone || "",
+        company_alt_phone: profile.company_alt_phone || "",
         company_address: profile.company_address || "",
         company_website: profile.company_website || "",
         registration_number: profile.registration_number || "",
@@ -171,7 +173,7 @@ const SettingsPage = () => {
   }, [profile]);
 
   const handleSave = async () => {
-    const error = await updateProfile(form);
+    const error = await updateProfile({ ...form, company_primary_phone: form.company_phone });
     if (error) toast({ title: "Error", description: error.message, variant: "destructive" });
     else toast({ title: "Settings saved" });
   };
@@ -181,7 +183,7 @@ const SettingsPage = () => {
     if (!file || !user) return;
     setUploading(true);
     const ext = file.name.split(".").pop();
-    const path = `${user.id}/logo.${ext}`;
+    const path = `${user.id}/${profile?.id || "company"}/logo.${ext}`;
     const { error: uploadError } = await supabase.storage.from("logos").upload(path, file, { upsert: true });
     if (uploadError) {
       toast({ title: "Upload failed", description: uploadError.message, variant: "destructive" });
@@ -223,6 +225,7 @@ const SettingsPage = () => {
           <div className="space-y-2"><Label>Company Name</Label><Input value={form.company_name} onChange={e => setForm({ ...form, company_name: e.target.value })} className="bg-secondary" /></div>
           <div className="space-y-2"><Label>Email</Label><Input value={form.company_email} onChange={e => setForm({ ...form, company_email: e.target.value })} className="bg-secondary" /></div>
           <div className="space-y-2"><Label>Phone</Label><Input value={form.company_phone} onChange={e => setForm({ ...form, company_phone: e.target.value })} className="bg-secondary" /></div>
+          <div className="space-y-2"><Label>Alternative Phone</Label><Input value={form.company_alt_phone} onChange={e => setForm({ ...form, company_alt_phone: e.target.value })} className="bg-secondary" /></div>
           <div className="space-y-2"><Label>Website</Label><Input value={form.company_website} onChange={e => setForm({ ...form, company_website: e.target.value })} className="bg-secondary" /></div>
           <div className="space-y-2"><Label>Registration Number</Label><Input value={form.registration_number} onChange={e => setForm({ ...form, registration_number: e.target.value })} className="bg-secondary" placeholder="e.g. 2024/123456/07" /></div>
           <div className="space-y-2"><Label>VAT Number</Label><Input value={form.vat_number} onChange={e => setForm({ ...form, vat_number: e.target.value })} className="bg-secondary" placeholder="e.g. 4123456789" /></div>
@@ -311,9 +314,7 @@ const SettingsPage = () => {
       <div className="rounded-xl border border-border bg-card p-6 space-y-4">
         <h3 className="font-semibold">Account</h3>
         <p className="text-sm text-muted-foreground">Logged in as {user?.email}</p>
-        <p className="text-sm text-muted-foreground">
-          Plan: <span className="capitalize font-medium text-foreground">{profile?.subscription_plan === "trial" || !profile?.subscription_plan ? "Standard — Free" : profile.subscription_plan}</span>
-        </p>
+        <p className="text-sm text-muted-foreground">Private owner workspace</p>
       </div>
 
       <Button onClick={handleSave} className="w-full md:w-auto"><Save className="h-4 w-4 mr-1" /> Save All Settings</Button>

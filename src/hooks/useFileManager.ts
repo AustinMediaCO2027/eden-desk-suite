@@ -1,8 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { useProfile } from "@/hooks/useProfile";
-import { useSubscription } from "@/hooks/useSubscription";
+import { useCompany } from "@/hooks/useCompany";
 import { useToast } from "@/hooks/use-toast";
 
 export interface Folder {
@@ -26,67 +25,56 @@ export interface UserFile {
   created_at: string;
 }
 
-const BASE_STORAGE: Record<string, number> = {
-  silver: 100 * 1024 * 1024, // 100MB
-  premium: 1024 * 1024 * 1024, // 1GB
-  yearly: 1024 * 1024 * 1024, // 1GB
-};
-
 const DEFAULT_FOLDERS = ["Invoices", "Quotes", "Contracts", "General"];
 
 export const useFileManager = () => {
   const { user } = useAuth();
-  const { profile, updateProfile, refetch: refetchProfile } = useProfile();
-  const { currentPlan } = useSubscription();
+  const { selectedCompany } = useCompany();
   const { toast } = useToast();
-
   const [folders, setFolders] = useState<Folder[]>([]);
   const [files, setFiles] = useState<UserFile[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
 
-  const hasAccess = ["silver", "premium", "yearly"].includes(currentPlan);
-
-  const baseStorageLimit = BASE_STORAGE[currentPlan] || 0;
-  const addOnStorage = (profile as any)?.add_on_storage ?? 0;
-  const totalStorageLimit = baseStorageLimit + addOnStorage;
-  const storageUsed = (profile as any)?.storage_used ?? 0;
+  const storageUsed = files.reduce((sum, file) => sum + Number(file.file_size || 0), 0);
 
   const fetchData = useCallback(async () => {
-    if (!user) return;
+    if (!user || !selectedCompany) return;
     setLoading(true);
     const [foldersRes, filesRes] = await Promise.all([
-      supabase.from("folders").select("*").eq("user_id", user.id).order("name"),
-      supabase.from("user_files").select("*").eq("user_id", user.id).order("created_at", { ascending: false }),
+      supabase.from("folders").select("*").eq("user_id", user.id).eq("company_id", selectedCompany.id).order("name"),
+      supabase.from("user_files").select("*").eq("user_id", user.id).eq("company_id", selectedCompany.id).order("created_at", { ascending: false }),
     ]);
     if (foldersRes.data) setFolders(foldersRes.data as unknown as Folder[]);
     if (filesRes.data) setFiles(filesRes.data as unknown as UserFile[]);
     setLoading(false);
-  }, [user]);
+  }, [user, selectedCompany?.id]);
 
-  // Create default folders on first load
   const ensureDefaultFolders = useCallback(async () => {
-    if (!user || !hasAccess) return;
-    const { data: existing } = await supabase.from("folders").select("name").eq("user_id", user.id);
-    const existingNames = (existing || []).map((f: any) => f.name);
-    const missing = DEFAULT_FOLDERS.filter((n) => !existingNames.includes(n));
-    if (missing.length > 0) {
-      await supabase.from("folders").insert(missing.map((name) => ({ user_id: user.id, name })));
+    if (!user || !selectedCompany) return;
+    const { data: existing } = await supabase
+      .from("folders")
+      .select("name")
+      .eq("user_id", user.id)
+      .eq("company_id", selectedCompany.id);
+    const existingNames = (existing || []).map((folder) => folder.name);
+    const missing = DEFAULT_FOLDERS.filter((name) => !existingNames.includes(name));
+    if (missing.length) {
+      await supabase.from("folders").insert(missing.map((name) => ({ user_id: user.id, company_id: selectedCompany.id, name })));
       await fetchData();
     }
-  }, [user, hasAccess, fetchData]);
+  }, [user, selectedCompany?.id, fetchData]);
 
   useEffect(() => {
-    if (hasAccess) {
-      fetchData().then(() => ensureDefaultFolders());
-    }
-  }, [hasAccess, fetchData, ensureDefaultFolders]);
+    void fetchData().then(() => ensureDefaultFolders());
+  }, [fetchData, ensureDefaultFolders]);
 
   const createFolder = async (name: string, parentId?: string) => {
-    if (!user) return;
+    if (!user || !selectedCompany) return;
     const { error } = await supabase.from("folders").insert({
       user_id: user.id,
+      company_id: selectedCompany.id,
       name,
       parent_id: parentId || null,
     });
@@ -100,33 +88,24 @@ export const useFileManager = () => {
   };
 
   const deleteFolder = async (id: string) => {
-    // Delete files in folder first
-    const folderFiles = files.filter((f) => f.folder_id === id);
-    for (const file of folderFiles) {
-      await deleteFile(file.id);
-    }
+    const folderFiles = files.filter((file) => file.folder_id === id);
+    for (const file of folderFiles) await deleteFile(file.id);
     await supabase.from("folders").delete().eq("id", id);
     await fetchData();
   };
 
   const uploadFile = async (file: File, folderId?: string) => {
-    if (!user) return;
+    if (!user || !selectedCompany) return;
     if (file.size > 20 * 1024 * 1024) {
       toast({ title: "File too large", description: "Max 20MB per file", variant: "destructive" });
       return;
     }
-    if (storageUsed + file.size > totalStorageLimit) {
-      toast({ title: "Storage limit reached", description: "Upgrade your storage to continue uploading.", variant: "destructive" });
-      return { limitReached: true };
-    }
 
     setUploading(true);
     setUploadProgress(10);
-
-    const path = `${user.id}/${Date.now()}_${file.name}`;
+    const path = `${user.id}/${selectedCompany.id}/${Date.now()}_${file.name}`;
     const { error: storageError } = await supabase.storage.from("user-files").upload(path, file);
     setUploadProgress(60);
-
     if (storageError) {
       toast({ title: "Upload failed", description: storageError.message, variant: "destructive" });
       setUploading(false);
@@ -135,6 +114,7 @@ export const useFileManager = () => {
 
     const { error: dbError } = await supabase.from("user_files").insert({
       user_id: user.id,
+      company_id: selectedCompany.id,
       folder_id: folderId || null,
       file_name: file.name,
       file_size: file.size,
@@ -142,14 +122,7 @@ export const useFileManager = () => {
       storage_path: path,
     });
     setUploadProgress(80);
-
-    if (dbError) {
-      toast({ title: "Error saving file record", variant: "destructive" });
-    } else {
-      // Update storage used
-      await updateProfile({ storage_used: storageUsed + file.size } as any);
-      await refetchProfile();
-    }
+    if (dbError) toast({ title: "Error saving file record", description: dbError.message, variant: "destructive" });
 
     setUploadProgress(100);
     setTimeout(() => {
@@ -160,13 +133,10 @@ export const useFileManager = () => {
   };
 
   const deleteFile = async (fileId: string) => {
-    const file = files.find((f) => f.id === fileId);
+    const file = files.find((item) => item.id === fileId);
     if (!file) return;
     await supabase.storage.from("user-files").remove([file.storage_path]);
     await supabase.from("user_files").delete().eq("id", fileId);
-    const newUsed = Math.max(0, storageUsed - file.file_size);
-    await updateProfile({ storage_used: newUsed } as any);
-    await refetchProfile();
     await fetchData();
   };
 
@@ -184,10 +154,10 @@ export const useFileManager = () => {
     const { data } = await supabase.storage.from("user-files").download(file.storage_path);
     if (data) {
       const url = URL.createObjectURL(data);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = file.file_name;
-      a.click();
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = file.file_name;
+      anchor.click();
       URL.revokeObjectURL(url);
     }
   };
@@ -212,12 +182,12 @@ export const useFileManager = () => {
     loading,
     uploading,
     uploadProgress,
-    hasAccess,
+    hasAccess: true,
     storageUsed,
-    totalStorageLimit,
-    baseStorageLimit,
-    addOnStorage,
-    currentPlan,
+    totalStorageLimit: 0,
+    baseStorageLimit: 0,
+    addOnStorage: 0,
+    currentPlan: "private",
     createFolder,
     renameFolder,
     deleteFolder,

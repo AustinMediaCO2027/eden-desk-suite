@@ -16,7 +16,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import UpgradeDialog from "@/components/UpgradeDialog";
 import PurchaseOrderPrint from "@/components/print/PurchaseOrderPrint";
 import { createPrintNode, downloadReportPdf, generateReportPdfBase64 } from "@/lib/report-pdf";
 import SendAttachmentDialog from "@/components/dashboard/SendAttachmentDialog";
@@ -104,7 +103,7 @@ const PurchaseOrdersPage = () => {
   const { user } = useAuth();
   const { profile } = useProfile();
   const { toast } = useToast();
-  const { canUseFeature, loading: planLoading } = useSubscription();
+  const { canUseFeature } = useSubscription();
   const { requireAuth, gateDialog, isGuest } = useAuthGate("manage purchase orders");
 
   const allowed = canUseFeature("purchaseOrders");
@@ -117,10 +116,9 @@ const PurchaseOrdersPage = () => {
   const [statusFilter, setStatusFilter] = useState("all");
   const [page, setPage] = useState(1);
   const [sendTarget, setSendTarget] = useState<PurchaseOrderRecord | null>(null);
-  const [showUpgrade, setShowUpgrade] = useState(false);
 
   const fetchOrders = async () => {
-    if (!user) {
+    if (!user || !profile) {
       setOrders([]);
       setLoading(false);
       return;
@@ -130,6 +128,7 @@ const PurchaseOrdersPage = () => {
       .from("purchase_orders")
       .select("*")
       .eq("user_id", user.id)
+      .eq("company_id", profile.id)
       .order("created_at", { ascending: false });
     if (error) {
       toast({ title: "Could not load purchase orders", description: error.message, variant: "destructive" });
@@ -142,7 +141,7 @@ const PurchaseOrdersPage = () => {
     if (allowed) fetchOrders();
     else setLoading(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, allowed]);
+  }, [user, allowed, profile?.id]);
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -194,6 +193,7 @@ const PurchaseOrdersPage = () => {
     const totals = calculatePurchaseOrderTotals(draft.items);
     const payload = {
       user_id: user.id,
+      company_id: profile!.id,
       po_number: draft.po_number,
       supplier_name: draft.supplier_name,
       supplier_contact: draft.supplier_contact || null,
@@ -298,6 +298,7 @@ const PurchaseOrdersPage = () => {
 
     const { error } = await supabase.from("expenses").insert({
       user_id: user.id,
+      company_id: profile!.id,
       expense_number: order.po_number.replace(/^PO/, "EXP"),
       supplier_name: order.supplier_name,
       category: "Stock & Materials",
@@ -319,26 +320,6 @@ const PurchaseOrdersPage = () => {
     toast({ title: "Expense created", description: `${order.po_number} recorded as an expense.` });
     fetchOrders();
   };
-
-  if (!planLoading && !allowed) {
-    return (
-      <div className="space-y-6">
-        <h1 className="text-2xl font-bold">Purchase Orders</h1>
-        <div className="rounded-xl border border-border bg-card p-10 text-center">
-          <ClipboardList className="mx-auto mb-3 h-10 w-10 text-muted-foreground" />
-          <h2 className="text-lg font-semibold">Purchase Orders are a Silver feature</h2>
-          <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-            Issue professional purchase orders to suppliers, email them with a PDF attached, and convert them into
-            expenses for your accounting reports.
-          </p>
-          <Button className="mt-5" onClick={() => setShowUpgrade(true)}>
-            Upgrade to unlock
-          </Button>
-        </div>
-        <UpgradeDialog open={showUpgrade} onOpenChange={setShowUpgrade} feature="Purchase Orders" requiredPlan="Silver" />
-      </div>
-    );
-  }
 
   return (
     <div className="space-y-6">

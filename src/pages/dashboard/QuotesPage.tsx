@@ -1,4 +1,3 @@
-import { DocumentPageAds } from "@/components/ads/AdBanner";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -18,13 +17,14 @@ import { downloadDocumentPDF } from "@/lib/pdf";
 import DocumentPreview, { QUOTE_TEMPLATE_OPTIONS, COLOR_OPTIONS } from "@/components/templates/DocumentPreview";
 import SendDocumentDialog from "@/components/dashboard/SendDocumentDialog";
 import type { Json } from "@/integrations/supabase/types";
-import { useGenerationLimit } from "@/hooks/useGenerationLimit";
-import PaywallDialog from "@/components/PaywallDialog";
-import { useSubscription } from "@/hooks/useSubscription";
 import { useAuthGate } from "@/components/SignInPromptDialog";
+import { useCompany } from "@/hooks/useCompany";
+import { createCompanySnapshot, profileFromSnapshot } from "@/lib/company-profile";
 
 interface QuoteForm {
   id?: string;
+  company_id: string;
+  company_snapshot: Json;
   quote_number: string;
   client_name: string;
   client_email: string;
@@ -36,7 +36,9 @@ interface QuoteForm {
   status: string;
 }
 
-const emptyQuote = (): QuoteForm => ({
+const emptyQuote = (company: NonNullable<ReturnType<typeof useCompany>["selectedCompany"]>): QuoteForm => ({
+  company_id: company.id,
+  company_snapshot: createCompanySnapshot(company),
   quote_number: `QT-${Date.now().toString().slice(-6)}`,
   client_name: "",
   client_email: "",
@@ -51,11 +53,10 @@ const emptyQuote = (): QuoteForm => ({
 const QuotesPage = () => {
   const { user } = useAuth();
   const { profile } = useProfile();
+  const { selectedCompany } = useCompany();
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { showPaywall, setShowPaywall, checkAndProceed } = useGenerationLimit("quote");
   const { requireAuth, gateDialog } = useAuthGate("create your quote");
-  const { isPaid } = useSubscription();
   const [quotes, setQuotes] = useState<any[]>([]);
   const [editing, setEditing] = useState<QuoteForm | null>(null);
   const [previewing, setPreviewing] = useState(false);
@@ -64,12 +65,12 @@ const QuotesPage = () => {
   const [previewColor, setPreviewColor] = useState<string>("");
 
   const fetchQuotes = async () => {
-    if (!user) return;
-    const { data } = await supabase.from("quotes").select("*").eq("user_id", user.id).order("created_at", { ascending: false });
+    if (!user || !selectedCompany) return;
+    const { data } = await supabase.from("quotes").select("*").eq("user_id", user.id).eq("company_id", selectedCompany.id).order("created_at", { ascending: false });
     if (data) setQuotes(data);
   };
 
-  useEffect(() => { fetchQuotes(); }, [user]);
+  useEffect(() => { fetchQuotes(); }, [user, selectedCompany?.id]);
 
   const updateItem = (index: number, field: keyof LineItem, value: string | number) => {
     if (!editing) return;
@@ -86,6 +87,8 @@ const QuotesPage = () => {
     const { subtotal, taxAmount, total } = calculateTotals(editing.items, editing.tax_rate);
     const payload = {
       user_id: user.id,
+      company_id: editing.company_id,
+      company_snapshot: editing.company_snapshot,
       quote_number: editing.quote_number,
       client_name: editing.client_name,
       client_email: editing.client_email,
@@ -124,6 +127,8 @@ const QuotesPage = () => {
   const loadQuote = (q: any) => {
     setEditing({
       id: q.id,
+      company_id: q.company_id || selectedCompany!.id,
+      company_snapshot: q.company_snapshot || createCompanySnapshot(selectedCompany!),
       quote_number: q.quote_number,
       client_name: q.client_name,
       client_email: q.client_email || "",
@@ -145,6 +150,8 @@ const QuotesPage = () => {
     const invoiceNumber = `INV-${Date.now().toString().slice(-6)}`;
     const { error } = await supabase.from("invoices").insert({
       user_id: user.id,
+      company_id: q.company_id || selectedCompany!.id,
+      company_snapshot: q.company_snapshot || createCompanySnapshot(selectedCompany!),
       invoice_number: invoiceNumber,
       client_name: q.client_name,
       client_email: q.client_email || "",
@@ -169,7 +176,8 @@ const QuotesPage = () => {
 
 
   if (previewing && editing) {
-    const activeTemplate = previewTemplate || profile?.template_style || "template1";
+    const documentProfile = profileFromSnapshot(editing.company_snapshot, profile);
+    const activeTemplate = previewTemplate || documentProfile?.template_style || "template1";
     return (
       <div className="space-y-4">
         <div className="flex gap-2 flex-wrap items-center">
@@ -182,7 +190,7 @@ const QuotesPage = () => {
               requireAuth(() => downloadDocumentPDF(
                 {
                   type: "quote",
-                  profile,
+                  profile: documentProfile,
                   templateStyle: activeTemplate,
                   documentNumber: editing.quote_number,
                   date: editing.date,
@@ -194,7 +202,6 @@ const QuotesPage = () => {
                   notes: editing.notes,
                   status: editing.status,
                   colorOverride: previewColor || undefined,
-                  watermark: !isPaid,
                 },
                 `quote-${editing.quote_number}`
               ))
@@ -222,7 +229,7 @@ const QuotesPage = () => {
             date={editing.date}
             notes={editing.notes}
             status={editing.status}
-            profile={profile}
+            profile={documentProfile}
             onClose={() => setShowSendDialog(false)}
           />
         )}
@@ -268,7 +275,7 @@ const QuotesPage = () => {
             id="quote-preview"
             templateStyle={activeTemplate}
             type="quote"
-            profile={profile}
+            profile={documentProfile}
             documentNumber={editing.quote_number}
             date={editing.date}
             clientName={editing.client_name}
@@ -347,10 +354,9 @@ const QuotesPage = () => {
         </div>
         <div className="space-y-2"><Label>Notes / Terms</Label><Textarea value={editing.notes} onChange={e => setEditing({ ...editing, notes: e.target.value })} className="bg-secondary" rows={3} placeholder="Payment terms, thank you message, etc." /></div>
         <div className="flex gap-2">
-          {gateDialog}<Button onClick={() => requireAuth(() => checkAndProceed(saveQuote))}><Save className="h-4 w-4 mr-1" /> Save</Button>
+          {gateDialog}<Button onClick={() => requireAuth(saveQuote)}><Save className="h-4 w-4 mr-1" /> Save</Button>
           <Button variant="outline" onClick={() => setPreviewing(true)}>Preview & Download</Button>
         </div>
-        <PaywallDialog open={showPaywall} onOpenChange={setShowPaywall} />
       </div>
     );
   }
@@ -361,7 +367,7 @@ const QuotesPage = () => {
     <div className="space-y-6 flex-1 min-w-0">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Quotes</h1>
-        <Button onClick={() => requireAuth(() => setEditing(emptyQuote()))}><Plus className="h-4 w-4 mr-1" /> New Quote</Button>{gateDialog}
+        <Button onClick={() => requireAuth(() => setEditing(emptyQuote(selectedCompany!)))}><Plus className="h-4 w-4 mr-1" /> New Quote</Button>{gateDialog}
       </div>
       {quotes.length === 0 ? (
         <div className="rounded-xl border border-border bg-card p-12 text-center"><p className="text-muted-foreground">No quotes yet. Create your first one.</p></div>
@@ -380,7 +386,7 @@ const QuotesPage = () => {
                     <FileText className="h-4 w-4 mr-1" /> Invoice
                   </Button>
                 )}
-                <Button variant="ghost" size="sm" title="Duplicate" onClick={(e) => { e.stopPropagation(); setEditing({ ...emptyQuote(), client_name: q.client_name, client_email: q.client_email || "", client_address: q.client_address || "", items: (q.items as LineItem[]) || [emptyLineItem()], tax_rate: q.tax_rate || 15, notes: q.notes || "", status: "pending" }); }}>
+                <Button variant="ghost" size="sm" title="Duplicate" onClick={(e) => { e.stopPropagation(); setEditing({ ...emptyQuote(selectedCompany!), client_name: q.client_name, client_email: q.client_email || "", client_address: q.client_address || "", items: (q.items as LineItem[]) || [emptyLineItem()], tax_rate: q.tax_rate || 15, notes: q.notes || "", status: "pending" }); }}>
                   <Copy className="h-4 w-4" />
                 </Button>
                 <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); loadQuote(q); setPreviewing(true); }}>
@@ -393,7 +399,6 @@ const QuotesPage = () => {
         </div>
       )}
     </div>
-    <DocumentPageAds />
     </div>
   );
 };

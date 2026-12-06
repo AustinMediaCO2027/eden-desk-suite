@@ -9,7 +9,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import UpgradeDialog from "@/components/UpgradeDialog";
 import ReportPrint from "@/components/print/ReportPrint";
 import { createPrintNode, downloadExcelWorkbook, downloadReportPdf } from "@/lib/report-pdf";
 import {
@@ -28,7 +27,7 @@ import {
   toISODate,
   type DateRangePreset,
 } from "@/lib/accounting-utils";
-import { BarChart3, Crown, Download, FileSpreadsheet } from "lucide-react";
+import { Download, FileSpreadsheet } from "lucide-react";
 
 const emptyDataset: ReportDataset = {
   invoices: [],
@@ -42,10 +41,9 @@ const ReportsPage = () => {
   const { user } = useAuth();
   const { profile } = useProfile();
   const { toast } = useToast();
-  const { canUseFeature, loading: planLoading } = useSubscription();
+  const { canUseFeature } = useSubscription();
   const { requireAuth, gateDialog, isGuest } = useAuthGate("run accounting reports");
 
-  const allowed = canUseFeature("accountingReports");
   const proAllowed = canUseFeature("advancedReports");
   const excelAllowed = canUseFeature("exportExcel");
 
@@ -55,13 +53,11 @@ const ReportsPage = () => {
   const [preset, setPreset] = useState<DateRangePreset>("this_month");
   const [customFrom, setCustomFrom] = useState(toISODate(new Date()));
   const [customTo, setCustomTo] = useState(toISODate(new Date()));
-  const [showUpgrade, setShowUpgrade] = useState(false);
-  const [upgradeFeature, setUpgradeFeature] = useState("Accounting Reports");
   const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
     const load = async () => {
-      if (!user || !allowed) {
+      if (!user || !profile) {
         setLoading(false);
         return;
       }
@@ -70,11 +66,12 @@ const ReportsPage = () => {
         supabase
           .from("invoices")
           .select("id, invoice_number, client_name, date, due_date, subtotal, tax_amount, total, status, items")
-          .eq("user_id", user.id),
-        supabase.from("expenses").select("*").eq("user_id", user.id),
-        supabase.from("payments").select("*").eq("user_id", user.id),
-        supabase.from("credit_notes").select("*").eq("user_id", user.id),
-        supabase.from("purchase_orders").select("*").eq("user_id", user.id),
+          .eq("user_id", user.id)
+          .eq("company_id", profile.id),
+        supabase.from("expenses").select("*").eq("user_id", user.id).eq("company_id", profile.id),
+        supabase.from("payments").select("*").eq("user_id", user.id).eq("company_id", profile.id),
+        supabase.from("credit_notes").select("*").eq("user_id", user.id).eq("company_id", profile.id),
+        supabase.from("purchase_orders").select("*").eq("user_id", user.id).eq("company_id", profile.id),
       ]);
 
       setDataset({
@@ -87,7 +84,7 @@ const ReportsPage = () => {
       setLoading(false);
     };
     load();
-  }, [user, allowed]);
+  }, [user, profile?.id]);
 
   const range = useMemo(
     () => resolveDateRange(preset, { from: customFrom, to: customTo }),
@@ -129,36 +126,11 @@ const ReportsPage = () => {
       requireAuth(() => {});
       return;
     }
-    if (!excelAllowed) {
-      setUpgradeFeature("Excel export");
-      setShowUpgrade(true);
-      return;
-    }
     downloadExcelWorkbook(
       [{ name: report.title, rows: reportToSheetRows(report, range) }],
       `${report.title}-${range.from}-${range.to}`
     );
   };
-
-  if (!planLoading && !allowed) {
-    return (
-      <div className="space-y-6">
-        <h1 className="text-2xl font-bold">Accounting Reports</h1>
-        <div className="rounded-xl border border-border bg-card p-10 text-center">
-          <BarChart3 className="mx-auto mb-3 h-10 w-10 text-muted-foreground" />
-          <h2 className="text-lg font-semibold">Accounting Reports are a Silver feature</h2>
-          <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-            Income, expense, profit &amp; loss and outstanding invoice reporting — with branded PDF exports. Premium adds
-            balance sheet, cash flow, VAT and Excel exports.
-          </p>
-          <Button className="mt-5" onClick={() => setShowUpgrade(true)}>
-            Upgrade to unlock
-          </Button>
-        </div>
-        <UpgradeDialog open={showUpgrade} onOpenChange={setShowUpgrade} feature="Accounting Reports" requiredPlan="Silver" />
-      </div>
-    );
-  }
 
   return (
     <div className="space-y-6">
@@ -221,37 +193,12 @@ const ReportsPage = () => {
         </div>
       </div>
 
-      {!proAllowed && (
-        <div className="flex items-start gap-3 rounded-xl border border-border bg-card p-4">
-          <Crown className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
-          <div className="text-sm">
-            <p className="font-medium">Unlock 8 more reports with Premium</p>
-            <p className="text-xs text-muted-foreground">
-              Balance sheet, cash flow, VAT summary, sales by client and product, purchase orders, expense categories,
-              monthly comparison, plus Excel export.
-            </p>
-          </div>
-          <Button
-            size="sm"
-            variant="outline"
-            className="ml-auto"
-            onClick={() => {
-              setUpgradeFeature("Advanced reports");
-              setShowUpgrade(true);
-            }}
-          >
-            Upgrade
-          </Button>
-        </div>
-      )}
-
       <div className="flex flex-wrap gap-2">
         <Button onClick={handlePdf} disabled={exporting}>
           <Download className="mr-1 h-4 w-4" /> {exporting ? "Preparing..." : "Export PDF"}
         </Button>
         <Button variant="outline" onClick={handleExcel}>
           <FileSpreadsheet className="mr-1 h-4 w-4" /> Export Excel
-          {!excelAllowed && <Crown className="ml-1.5 h-3.5 w-3.5 text-amber-500" />}
         </Button>
       </div>
 
@@ -329,7 +276,6 @@ const ReportsPage = () => {
         </div>
       )}
 
-      <UpgradeDialog open={showUpgrade} onOpenChange={setShowUpgrade} feature={upgradeFeature} requiredPlan="Premium" />
     </div>
   );
 };

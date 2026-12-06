@@ -1,12 +1,7 @@
-import { submitPayFastForm } from "@/lib/payfast";
 import { useState, useRef, useCallback } from "react";
 import { useFileManager, Folder, UserFile } from "@/hooks/useFileManager";
-import { useSubscription } from "@/hooks/useSubscription";
-import { useAuth } from "@/hooks/useAuth";
-import { useProfile } from "@/hooks/useProfile";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import UpgradeDialog from "@/components/UpgradeDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
@@ -48,9 +43,6 @@ import {
   Copy,
   Link,
   X,
-  Package,
-  ArrowRight,
-  Lock,
   Eye,
 } from "lucide-react";
 
@@ -68,12 +60,6 @@ const getFileIcon = (type: string) => {
   return <FileText className="h-6 w-6 text-blue-500" />;
 };
 
-const STORAGE_ADDONS = [
-  { label: "5 GB", bytes: 5 * 1024 * 1024 * 1024, price: "R185", amount: "185.00" },
-  { label: "10 GB", bytes: 10 * 1024 * 1024 * 1024, price: "R250", amount: "250.00" },
-  { label: "30 GB", bytes: 30 * 1024 * 1024 * 1024, price: "R400", amount: "400.00" },
-];
-
 const FilesPage = () => {
   const {
     folders,
@@ -81,10 +67,8 @@ const FilesPage = () => {
     loading,
     uploading,
     uploadProgress,
-    hasAccess,
     storageUsed,
     totalStorageLimit,
-    currentPlan,
     createFolder,
     renameFolder,
     deleteFolder,
@@ -97,11 +81,8 @@ const FilesPage = () => {
     revokeShare,
   } = useFileManager();
 
-  const { user } = useAuth();
-  const { profile } = useProfile();
   const { toast } = useToast();
 
-  const [showUpgrade, setShowUpgrade] = useState(!hasAccess);
   const [search, setSearch] = useState("");
   const [activeFolderId, setActiveFolderId] = useState<string | null>(null);
   const [newFolderOpen, setNewFolderOpen] = useState(false);
@@ -110,32 +91,10 @@ const FilesPage = () => {
   const [moveDialog, setMoveDialog] = useState<{ fileId: string; currentFolder: string | null } | null>(null);
   const [shareDialog, setShareDialog] = useState<{ fileId: string; token?: string } | null>(null);
   const [shareExpiry, setShareExpiry] = useState("7");
-  const [storageLimitDialog, setStorageLimitDialog] = useState(false);
-  const [addonLoading, setAddonLoading] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState(false);
   const [previewFile, setPreviewFile] = useState<UserFile | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  // If no access, show upgrade modal
-  if (!hasAccess) {
-    return (
-      <div className="flex flex-col items-center justify-center h-[60vh] text-center space-y-4">
-        <Lock className="h-12 w-12 text-muted-foreground" />
-        <h2 className="text-xl font-bold">File Manager</h2>
-        <p className="text-muted-foreground max-w-sm text-sm">
-          File Manager is available on Silver and Premium plans. Upgrade to unlock secure file storage.
-        </p>
-        <UpgradeDialog
-          open={showUpgrade}
-          onOpenChange={setShowUpgrade}
-          feature="File Manager"
-          requiredPlan="Silver"
-        />
-        <Button onClick={() => setShowUpgrade(true)}>Upgrade Plan</Button>
-      </div>
-    );
-  }
 
   const storagePercent = totalStorageLimit > 0 ? Math.min(100, (storageUsed / totalStorageLimit) * 100) : 0;
 
@@ -148,11 +107,7 @@ const FilesPage = () => {
   const handleUpload = async (fileList: FileList | null) => {
     if (!fileList) return;
     for (const file of Array.from(fileList)) {
-      const result = await uploadFile(file, activeFolderId || undefined);
-      if (result?.limitReached) {
-        setStorageLimitDialog(true);
-        break;
-      }
+      await uploadFile(file, activeFolderId || undefined);
     }
   };
 
@@ -207,32 +162,6 @@ const FilesPage = () => {
     setPreviewUrl(null);
   };
 
-  const handleAddonPurchase = async (addon: typeof STORAGE_ADDONS[0]) => {
-    if (!user) return;
-    setAddonLoading(addon.label);
-    try {
-      const { data, error } = await supabase.functions.invoke("payfast-checkout", {
-        body: {
-          planName: `Storage Add-on ${addon.label}`,
-          planId: `storage-${addon.label.toLowerCase().replace(" ", "")}`,
-          amount: addon.amount,
-          period: "/month",
-          userEmail: user.email,
-          userId: user.id,
-          companyName: profile?.company_name,
-          returnUrl: `${window.location.origin}/dashboard/files?storage=success`,
-          cancelUrl: `${window.location.origin}/dashboard/files?storage=cancelled`,
-        },
-      });
-      if (error) throw error;
-      submitPayFastForm(data.paymentUrl, data.params as Record<string, string>);
-    } catch (err: any) {
-      toast({ title: "Payment error", description: err.message, variant: "destructive" });
-    } finally {
-      setAddonLoading(null);
-    }
-  };
-
   return (
     <div className="space-y-5">
       {/* Header */}
@@ -265,13 +194,10 @@ const FilesPage = () => {
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm font-medium">Storage Used</span>
             <span className="text-sm text-muted-foreground">
-              {formatBytes(storageUsed)} / {formatBytes(totalStorageLimit)}
+              {formatBytes(storageUsed)} / Unlimited
             </span>
           </div>
           <Progress value={storagePercent} className="h-2.5" />
-          {storagePercent > 90 && (
-            <p className="text-xs text-destructive mt-1.5">Storage almost full. Consider upgrading.</p>
-          )}
         </CardContent>
       </Card>
 
@@ -289,37 +215,6 @@ const FilesPage = () => {
           </CardContent>
         </Card>
       )}
-
-      {/* Storage Upsell */}
-      <Card className="border-sidebar-primary/20">
-        <CardContent className="p-4">
-          <div className="flex items-center gap-2 mb-3">
-            <Package className="h-4 w-4 text-sidebar-primary" />
-            <span className="text-sm font-semibold">Need More Storage?</span>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {STORAGE_ADDONS.map((addon) => (
-              <div
-                key={addon.label}
-                className="rounded-lg border border-border bg-card p-3 flex flex-col items-center text-center eden-card-hover"
-              >
-                <span className="text-lg font-bold">{addon.label}</span>
-                <span className="text-sm text-muted-foreground mb-2">{addon.price}/month</span>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="w-full text-xs"
-                  onClick={() => handleAddonPurchase(addon)}
-                  disabled={addonLoading === addon.label}
-                >
-                  {addonLoading === addon.label ? "Processing..." : "Add Storage"}
-                  {!addonLoading && <ArrowRight className="h-3 w-3 ml-1" />}
-                </Button>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
 
       {/* Search */}
       <div className="relative">
@@ -520,19 +415,6 @@ const FilesPage = () => {
               <Button className="w-full" onClick={handleShare}>Generate Shareable Link</Button>
             </div>
           )}
-        </DialogContent>
-      </Dialog>
-
-      {/* Storage Limit Dialog */}
-      <Dialog open={storageLimitDialog} onOpenChange={setStorageLimitDialog}>
-        <DialogContent>
-          <DialogHeader><DialogTitle>Storage Limit Reached</DialogTitle></DialogHeader>
-          <p className="text-sm text-muted-foreground">
-            You've reached your storage limit. Upgrade your storage to continue uploading files.
-          </p>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setStorageLimitDialog(false)}>Close</Button>
-          </DialogFooter>
         </DialogContent>
       </Dialog>
 

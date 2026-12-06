@@ -48,6 +48,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       Object.keys(localStorage)
         .filter((k) => k.startsWith("sb-") && k.includes("auth-token"))
         .forEach((k) => localStorage.removeItem(k));
+      Object.keys(sessionStorage)
+        .filter((k) => k.startsWith("eden-selected-company:"))
+        .forEach((k) => sessionStorage.removeItem(k));
     } catch {
       // storage unavailable
     }

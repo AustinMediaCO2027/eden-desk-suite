@@ -3,11 +3,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Bot, Send, User, Sparkles } from "lucide-react";
+import { Send, User, Sparkles } from "lucide-react";
 import ReactMarkdown from "react-markdown";
-import { useSubscription } from "@/hooks/useSubscription";
-import { useProfile } from "@/hooks/useProfile";
-import UpgradeDialog from "@/components/UpgradeDialog";
+
 
 interface Message {
   role: "user" | "assistant";
@@ -22,81 +20,18 @@ const SUGGESTIONS = [
 
 const AIAgentPage = () => {
   const { toast } = useToast();
-  const { canUseFeature, permissions, currentPlan } = useSubscription();
-  const { profile, updateProfile } = useProfile();
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
-  const [showUpgrade, setShowUpgrade] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  // Check if AI access is allowed
-  if (!canUseFeature("aiAgent")) {
-    return (
-      <div className="flex flex-col items-center justify-center h-[calc(100vh-8rem)] text-center px-4">
-        <div className="h-16 w-16 rounded-full bg-muted flex items-center justify-center mb-6">
-          <Bot className="h-7 w-7 text-muted-foreground" />
-        </div>
-        <h3 className="text-lg font-semibold mb-2">AI Agent</h3>
-        <p className="text-sm text-muted-foreground mb-6 max-w-xs">
-          Upgrade to Silver plan or higher to access the AI drafting assistant.
-        </p>
-        <Button onClick={() => setShowUpgrade(true)}>Upgrade Plan</Button>
-        <UpgradeDialog open={showUpgrade} onOpenChange={setShowUpgrade} feature="AI Agent" requiredPlan="Silver" />
-      </div>
-    );
-  }
-
-  const checkAiLimit = (): boolean => {
-    if (permissions.unlimitedAi) return true;
-    if (!permissions.maxAiPromptsPerDay) return false;
-
-    const today = new Date().toISOString().split("T")[0];
-    const resetDate = profile?.ai_prompts_reset_date;
-
-    // Reset if new day
-    if (!resetDate || resetDate < today) {
-      return true; // Will reset on use
-    }
-
-    return (profile?.ai_prompts_used_today || 0) < permissions.maxAiPromptsPerDay;
-  };
-
-  const recordAiUsage = async () => {
-    if (permissions.unlimitedAi || !profile) return;
-
-    const today = new Date().toISOString().split("T")[0];
-    const resetDate = profile.ai_prompts_reset_date;
-
-    if (!resetDate || resetDate < today) {
-      // Reset counter for new day
-      await updateProfile({
-        ai_prompts_used_today: 1,
-        ai_prompts_reset_date: today,
-      });
-    } else {
-      await updateProfile({
-        ai_prompts_used_today: (profile.ai_prompts_used_today || 0) + 1,
-      });
-    }
-  };
-
   const send = async (text?: string) => {
     const msg = text || input;
     if (!msg.trim() || loading) return;
-
-    if (!checkAiLimit()) {
-      toast({
-        title: "Daily AI limit reached",
-        description: `You've used all ${permissions.maxAiPromptsPerDay} AI prompts for today. Upgrade to Premium for unlimited AI.`,
-        variant: "destructive",
-      });
-      return;
-    }
 
     const userMsg: Message = { role: "user", content: msg };
     const allMessages = [...messages, userMsg];
@@ -112,7 +47,6 @@ const AIAgentPage = () => {
       const responseText =
         resp.data?.text || resp.data?.content || "I couldn't generate a response.";
       setMessages((prev) => [...prev, { role: "assistant", content: responseText }]);
-      await recordAiUsage();
     } catch (err: any) {
       toast({ title: "AI Error", description: err.message, variant: "destructive" });
     } finally {
@@ -121,24 +55,8 @@ const AIAgentPage = () => {
   };
 
   const hasMessages = messages.length > 0;
-  const remainingPrompts = permissions.unlimitedAi
-    ? null
-    : Math.max(0, (permissions.maxAiPromptsPerDay || 0) - (profile?.ai_prompts_used_today || 0));
-
   return (
     <div className="flex flex-col h-[calc(100vh-8rem)]">
-      {/* AI limit indicator for non-unlimited plans */}
-      {!permissions.unlimitedAi && (
-        <div className="flex items-center justify-between px-1 py-2 text-xs text-muted-foreground border-b border-border mb-2">
-          <span>AI Prompts Today: {profile?.ai_prompts_used_today || 0} / {permissions.maxAiPromptsPerDay}</span>
-          {remainingPrompts !== null && remainingPrompts <= 1 && (
-            <span className="text-amber-500 font-medium">
-              {remainingPrompts === 0 ? "Limit reached" : "1 prompt left"}
-            </span>
-          )}
-        </div>
-      )}
-
       {/* Messages area */}
       <div className="flex-1 overflow-y-auto">
         {!hasMessages ? (

@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
+import { useCompany } from "@/hooks/useCompany";
 
 export interface Task {
   id: string;
@@ -55,17 +56,19 @@ export interface Goal {
 
 export const useTasks = () => {
   const { user } = useAuth();
+  const { selectedCompany } = useCompany();
   const { toast } = useToast();
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
 
   const fetchTasks = useCallback(async () => {
-    if (!user) return;
+    if (!user || !selectedCompany) return;
     setLoading(true);
     const { data, error } = await supabase
       .from("tasks")
       .select("*")
       .eq("user_id", user.id)
+      .eq("company_id", selectedCompany.id)
       .order("created_at", { ascending: false });
     if (error) {
       toast({ title: "Error", description: error.message, variant: "destructive" });
@@ -73,14 +76,15 @@ export const useTasks = () => {
       setTasks((data as unknown as Task[]) || []);
     }
     setLoading(false);
-  }, [user]);
+  }, [user, selectedCompany?.id]);
 
   useEffect(() => { fetchTasks(); }, [fetchTasks]);
 
   const createTask = async (task: Partial<Task>) => {
-    if (!user) return;
+    if (!user || !selectedCompany) return;
     const { error } = await supabase.from("tasks").insert({
       user_id: user.id,
+      company_id: selectedCompany.id,
       title: task.title || "Untitled",
       description: task.description || "",
       category: task.category || "work",
@@ -124,17 +128,19 @@ export const useTasks = () => {
 
 export const useMeetings = () => {
   const { user } = useAuth();
+  const { selectedCompany } = useCompany();
   const { toast } = useToast();
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [loading, setLoading] = useState(true);
 
   const fetchMeetings = useCallback(async () => {
-    if (!user) return;
+    if (!user || !selectedCompany) return;
     setLoading(true);
     const { data, error } = await supabase
       .from("meetings")
       .select("*")
       .eq("user_id", user.id)
+      .eq("company_id", selectedCompany.id)
       .order("date", { ascending: true });
     if (error) {
       toast({ title: "Error", description: error.message, variant: "destructive" });
@@ -142,14 +148,15 @@ export const useMeetings = () => {
       setMeetings((data as unknown as Meeting[]) || []);
     }
     setLoading(false);
-  }, [user]);
+  }, [user, selectedCompany?.id]);
 
   useEffect(() => { fetchMeetings(); }, [fetchMeetings]);
 
   const createMeeting = async (meeting: Partial<Meeting>) => {
-    if (!user) return;
+    if (!user || !selectedCompany) return;
     const { error } = await supabase.from("meetings").insert({
       user_id: user.id,
+      company_id: selectedCompany.id,
       title: meeting.title || "Untitled Meeting",
       client_name: meeting.client_name || "",
       location_type: meeting.location_type || "online",
@@ -186,17 +193,19 @@ export const useMeetings = () => {
 
 export const useGoals = () => {
   const { user } = useAuth();
+  const { selectedCompany } = useCompany();
   const { toast } = useToast();
   const [goals, setGoals] = useState<Goal[]>([]);
   const [loading, setLoading] = useState(true);
 
   const fetchGoals = useCallback(async () => {
-    if (!user) return;
+    if (!user || !selectedCompany) return;
     setLoading(true);
     const { data, error } = await supabase
       .from("goals")
       .select("*")
       .eq("user_id", user.id)
+      .eq("company_id", selectedCompany.id)
       .order("created_at", { ascending: false });
     if (error) {
       toast({ title: "Error", description: error.message, variant: "destructive" });
@@ -204,14 +213,15 @@ export const useGoals = () => {
       setGoals((data as unknown as Goal[]) || []);
     }
     setLoading(false);
-  }, [user]);
+  }, [user, selectedCompany?.id]);
 
   useEffect(() => { fetchGoals(); }, [fetchGoals]);
 
   const createGoal = async (goal: Partial<Goal>) => {
-    if (!user) return;
+    if (!user || !selectedCompany) return;
     const { error } = await supabase.from("goals").insert({
       user_id: user.id,
+      company_id: selectedCompany.id,
       title: goal.title || "Untitled Goal",
       description: goal.description || "",
       target_date: goal.target_date || null,

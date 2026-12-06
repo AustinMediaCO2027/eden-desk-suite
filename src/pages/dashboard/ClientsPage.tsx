@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
+import { useCompany } from "@/hooks/useCompany";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,6 +21,7 @@ const emptyClient = { name: "", email: "", phone: "", address: "" };
 
 const ClientsPage = () => {
   const { user } = useAuth();
+  const { selectedCompany } = useCompany();
   const { toast } = useToast();
   const [clients, setClients] = useState<Client[]>([]);
   const [editing, setEditing] = useState<(typeof emptyClient & { id?: string }) | null>(null);
@@ -27,17 +29,17 @@ const ClientsPage = () => {
   const [search, setSearch] = useState("");
 
   const fetchClients = async () => {
-    if (!user) return;
-    const { data } = await supabase.from("clients").select("*").eq("user_id", user.id).order("name");
+    if (!user || !selectedCompany) return;
+    const { data } = await supabase.from("clients").select("*").eq("user_id", user.id).eq("company_id", selectedCompany.id).order("name");
     if (data) setClients(data as Client[]);
   };
 
-  useEffect(() => { fetchClients(); }, [user]);
+  useEffect(() => { fetchClients(); }, [user, selectedCompany?.id]);
 
   const save = async () => {
-    if (!user || !editing || !editing.name.trim()) return;
+    if (!user || !selectedCompany || !editing || !editing.name.trim()) return;
     setSaving(true);
-    const payload = { user_id: user.id, name: editing.name, email: editing.email, phone: editing.phone, address: editing.address };
+    const payload = { user_id: user.id, company_id: selectedCompany.id, name: editing.name, email: editing.email, phone: editing.phone, address: editing.address };
     let error;
     if (editing.id) {
       ({ error } = await supabase.from("clients").update(payload).eq("id", editing.id));
