@@ -39,21 +39,19 @@ const TermsPage = () => {
         </ul>
         <p>Eden Desk reserves the right to suspend accounts that violate these terms.</p>
 
-        <h2>3. SUBSCRIPTIONS &amp; BILLING</h2>
-        <p>Eden Desk operates on a subscription model.</p>
+        <h2>3. PRIVATE ACCESS</h2>
+        <p>Eden Desk operates as a private business management platform for the authorised owner.</p>
         <ul>
-          <li>Subscription access depends on the selected plan.</li>
-          <li>Payments renew automatically unless cancelled.</li>
-          <li>Non-payment may result in restricted access or suspension.</li>
-          <li>Pricing may change with reasonable notice.</li>
+          <li>Public registration and platform subscription purchases are not offered.</li>
+          <li>Access is restricted to the authorised owner account.</li>
+          <li>Company records must be managed lawfully and kept confidential.</li>
         </ul>
 
-        <h2>4. FREE PLAN POLICY</h2>
-        <p>The Standard plan is available at no subscription cost and is supported by advertising.</p>
+        <h2>4. BUSINESS DOCUMENTS</h2>
+        <p>Company contact, logo, banking, and payment details supplied by the owner are used on business documents.</p>
         <ul>
-          <li>Free-plan access is subject to the published usage limits.</li>
-          <li>Abuse of free-plan access may result in account restriction.</li>
-          <li>Paid features require an active Silver or Premium subscription.</li>
+          <li>The owner is responsible for checking document accuracy before sending or downloading.</li>
+          <li>Customer payments and payment instructions are separate from platform access.</li>
         </ul>
 
         <h2>5. PLATFORM USAGE</h2>
@@ -106,15 +104,15 @@ const TermsPage = () => {
           <li>Feature usage</li>
           <li>Device/browser data</li>
         </ul>
-        <h3>Payment Information</h3>
-        <p>Payments are processed via secure third-party providers such as PayFast.</p>
-        <p>Eden Desk does not store complete banking or card details.</p>
+        <h3>Business Payment Information</h3>
+        <p>Banking and payment instructions supplied for invoices or other business documents are stored solely for those business purposes.</p>
+        <p>Eden Desk does not store complete customer card details.</p>
 
         <h2>10. HOW INFORMATION IS USED</h2>
         <p>Your information is used to:</p>
         <ul>
           <li>operate and maintain the platform,</li>
-          <li>manage subscriptions,</li>
+          <li>maintain separate company workspaces,</li>
           <li>provide customer support,</li>
           <li>improve system performance,</li>
           <li>send important service notifications.</li>
@@ -182,7 +180,7 @@ const TermsPage = () => {
           <li>abuse services,</li>
           <li>engage in fraudulent or harmful behaviour.</li>
         </ul>
-        <p>Users may cancel subscriptions at any time through their dashboard.</p>
+        <p>The owner may stop using the platform or sign out at any time.</p>
 
         <h2>18. MODIFICATIONS</h2>
         <p>These Terms, Privacy Policy, and Disclaimer may be updated periodically.</p>

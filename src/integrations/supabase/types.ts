@@ -870,6 +870,22 @@ export type Database = {
           },
         ]
       }
+      private_owners: {
+        Row: {
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           add_on_storage: number
@@ -1471,6 +1487,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_private_owner: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

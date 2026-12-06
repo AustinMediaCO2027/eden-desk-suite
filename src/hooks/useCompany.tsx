@@ -106,18 +106,22 @@ export const CompanyProvider = ({ children }: { children: React.ReactNode }) => 
     setLoading(true);
     setError(null);
 
-    const { data: adminRole, error: roleError } = await supabase
-      .from("user_roles")
-      .select("role")
+    let { data: ownerAccess, error: accessError } = await supabase
+      .from("private_owners")
+      .select("user_id")
       .eq("user_id", user.id)
-      .eq("role", "admin")
       .maybeSingle();
 
-    if (roleError || !adminRole) {
+    if (!accessError && !ownerAccess) {
+      const { data: claimed } = await supabase.rpc("claim_private_owner");
+      if (claimed) ownerAccess = { user_id: user.id };
+    }
+
+    if (accessError || !ownerAccess) {
       setIsOwner(false);
       setCompanies([]);
       setSelectedCompany(null);
-      setError(roleError?.message || null);
+      setError(accessError?.message || null);
       setLoading(false);
       return;
     }

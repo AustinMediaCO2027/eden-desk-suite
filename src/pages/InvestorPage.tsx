@@ -72,9 +72,9 @@ const InvestorPage = () => {
           <p className="text-xl md:text-2xl font-bold text-foreground mb-8">
             Help businesses run their operations from one desk.
           </p>
-          <Link to="/auth?mode=signup">
+          <Link to="/">
             <Button size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl px-8 text-base">
-              Get Started <ChevronRight className="ml-1 h-4 w-4" />
+              Owner Sign In <ChevronRight className="ml-1 h-4 w-4" />
             </Button>
           </Link>
         </div>
@@ -288,9 +288,9 @@ const InvestorPage = () => {
                 Contact Us
               </Button>
             </a>
-            <Link to="/auth?mode=signup">
+            <Link to="/">
               <Button size="lg" variant="outline" className="rounded-xl px-8">
-                Try Eden Desk Free
+                Owner Sign In
               </Button>
             </Link>
           </div>

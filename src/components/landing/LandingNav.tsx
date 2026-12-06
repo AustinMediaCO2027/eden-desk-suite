@@ -12,8 +12,8 @@ export const LandingNav = () => {
         </Link>
 
         <div className="hidden md:flex items-center gap-8">
-          <a href="#pricing" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Pricing</a>
-          <a href="#testimonials" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Testimonials</a>
+          <Link to="/investors" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Investors</Link>
+          <Link to="/terms" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Terms</Link>
         </div>
 
         <div className="flex items-center gap-3">
@@ -23,9 +23,9 @@ export const LandingNav = () => {
               Log in
             </Button>
           </Link>
-          <Link to="/auth?mode=signup">
+          <Link to="/">
             <Button size="sm" className="bg-foreground text-background hover:bg-foreground/90 rounded-lg">
-              Get Started
+              Owner Sign In
             </Button>
           </Link>
         </div>

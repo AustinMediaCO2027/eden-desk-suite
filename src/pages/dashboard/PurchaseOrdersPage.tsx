@@ -3,7 +3,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { useToast } from "@/hooks/use-toast";
-import { useSubscription } from "@/hooks/useSubscription";
 import { useAuthGate } from "@/components/SignInPromptDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -103,10 +102,7 @@ const PurchaseOrdersPage = () => {
   const { user } = useAuth();
   const { profile } = useProfile();
   const { toast } = useToast();
-  const { canUseFeature } = useSubscription();
   const { requireAuth, gateDialog, isGuest } = useAuthGate("manage purchase orders");
-
-  const allowed = canUseFeature("purchaseOrders");
 
   const [orders, setOrders] = useState<PurchaseOrderRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -138,10 +134,9 @@ const PurchaseOrdersPage = () => {
   };
 
   useEffect(() => {
-    if (allowed) fetchOrders();
-    else setLoading(false);
+    fetchOrders();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, allowed, profile?.id]);
+  }, [user, profile?.id]);
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();

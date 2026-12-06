@@ -8,6 +8,27 @@
       "when": 1796565936648,
       "tag": "0000_add_private_company_profiles_and_links",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796566461464,
+      "tag": "0001_restrict_private_workspace_to_owner",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796566562623,
+      "tag": "0002_allow_confirmed_owner_to_claim_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796566706101,
+      "tag": "0003_preserve_existing_records_for_confirmed_owner",
+      "breakpoints": true
     }
   ]
 }

@@ -3,7 +3,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { useToast } from "@/hooks/use-toast";
-import { useSubscription } from "@/hooks/useSubscription";
 import { useAuthGate } from "@/components/SignInPromptDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -41,11 +40,7 @@ const ReportsPage = () => {
   const { user } = useAuth();
   const { profile } = useProfile();
   const { toast } = useToast();
-  const { canUseFeature } = useSubscription();
   const { requireAuth, gateDialog, isGuest } = useAuthGate("run accounting reports");
-
-  const proAllowed = canUseFeature("advancedReports");
-  const excelAllowed = canUseFeature("exportExcel");
 
   const [dataset, setDataset] = useState<ReportDataset>(emptyDataset);
   const [loading, setLoading] = useState(true);
@@ -91,10 +86,7 @@ const ReportsPage = () => {
     [preset, customFrom, customTo]
   );
 
-  const availableReports = useMemo(
-    () => REPORT_DEFINITIONS.filter((definition) => definition.tier === "silver" || proAllowed),
-    [proAllowed]
-  );
+  const availableReports = REPORT_DEFINITIONS;
 
   const report = useMemo(() => buildReport(reportKey, dataset, range), [reportKey, dataset, range]);
 

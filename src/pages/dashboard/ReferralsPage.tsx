@@ -11,9 +11,8 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import {
   Copy, Users, DollarSign, TrendingUp, MousePointer,
-  CreditCard, Wallet, ExternalLink, Instagram, Youtube, Linkedin
+  CreditCard, Wallet, Instagram, Youtube, Linkedin
 } from "lucide-react";
-import { Link } from "react-router-dom";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
@@ -146,16 +145,7 @@ const ReferralsPage = () => {
             <Copy className="h-3.5 w-3.5" /> Copy
           </Button>
         </div>
-        {!isApproved && affiliate?.status !== "pending" && (
-          <div className="mt-4 p-3 rounded-lg bg-muted/50 border border-border">
-            <p className="text-xs text-muted-foreground">
-              Want higher-tier benefits?{" "}
-              <Link to="/affiliate" className="text-foreground font-medium hover:underline inline-flex items-center gap-1">
-                Apply as an official affiliate <ExternalLink className="h-3 w-3" />
-              </Link>
-            </p>
-          </div>
-        )}
+
         {affiliate?.status === "pending" && (
           <Badge variant="outline" className="mt-3 text-xs">Application pending review</Badge>
         )}

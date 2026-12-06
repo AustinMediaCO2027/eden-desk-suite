@@ -15,8 +15,8 @@ export const LandingFooter = () => {
           <div>
             <h4 className="text-sm font-semibold mb-4">Product</h4>
             <div className="space-y-3">
-              <a href="#pricing" className="block text-sm text-muted-foreground hover:text-foreground transition-colors">Pricing</a>
-              <a href="#testimonials" className="block text-sm text-muted-foreground hover:text-foreground transition-colors">Testimonials</a>
+              <Link to="/" className="block text-sm text-muted-foreground hover:text-foreground transition-colors">Owner Sign In</Link>
+              <Link to="/terms" className="block text-sm text-muted-foreground hover:text-foreground transition-colors">Privacy &amp; Terms</Link>
             </div>
           </div>
           <div>
@@ -33,7 +33,6 @@ export const LandingFooter = () => {
             <h4 className="text-sm font-semibold mb-4">Company</h4>
             <div className="space-y-3">
               <a href="mailto:support@edendesk.com" className="block text-sm text-muted-foreground hover:text-foreground transition-colors">support@edendesk.com</a>
-              <Link to="/affiliate" className="block text-sm text-muted-foreground hover:text-foreground transition-colors">Affiliate Program</Link>
               <Link to="/terms" className="block text-sm text-muted-foreground hover:text-foreground transition-colors">Terms</Link>
               <Link to="/terms" className="block text-sm text-muted-foreground hover:text-foreground transition-colors">Privacy</Link>
               <Link to="/investors" className="block text-sm text-muted-foreground hover:text-foreground transition-colors">Investors</Link>
