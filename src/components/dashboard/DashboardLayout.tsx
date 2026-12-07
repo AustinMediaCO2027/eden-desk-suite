@@ -134,10 +134,14 @@ export const DashboardLayout = () => {
       </aside>
 
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
-        <header className="lg:hidden h-12 border-b border-border flex items-center px-4 gap-3">
+        <header className="lg:hidden h-14 border-b border-border flex items-center px-4 gap-3">
           <button onClick={() => setSidebarOpen(true)} aria-label="Open navigation"><Menu className="h-5 w-5" /></button>
           <button type="button" onClick={switchCompany} className="mx-auto flex min-w-0 items-center gap-2 text-sm font-semibold">
-            <Building2 className="h-4 w-4 shrink-0" />
+            {selectedCompany?.slug === "z-boyz-towing-recovery" ? (
+              <img src={zBoyzLogo.url} alt="Z Boyz Towing & Recovery" className="h-8 w-[80px] shrink-0 object-cover object-center" />
+            ) : (
+              <img src={kznLogo.url} alt="KZN Executive Protection" className="h-8 w-auto shrink-0 object-contain" />
+            )}
             <span className="truncate">{selectedCompany?.company_name}</span>
             <ArrowLeftRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
           </button>
