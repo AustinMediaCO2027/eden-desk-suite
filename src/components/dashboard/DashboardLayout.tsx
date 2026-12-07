@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Link, useLocation, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { useCompany } from "@/hooks/useCompany";
-import { useTheme } from "@/hooks/useTheme";
 import {
   LayoutDashboard,
   FileSpreadsheet,
@@ -24,10 +23,10 @@ import {
   ArrowLeftRight,
   Building2,
 } from "lucide-react";
-import { Switch } from "@/components/ui/switch";
 import edenIcon from "@/assets/eden_desk_icon.png";
 import { useAffiliate } from "@/hooks/useAffiliate";
 import { NotificationBell } from "@/components/dashboard/NotificationBell";
+import zBoyzLogo from "@/assets/z_boyz_logo.png.asset.json";
 import aiAgentIcon from "@/assets/ai-agent-icon.png.asset.json";
 
 const navItems = [
@@ -49,7 +48,7 @@ const navItems = [
 export const DashboardLayout = () => {
   const { signOut } = useAuth();
   const { selectedCompany, clearSelectedCompany } = useCompany();
-  const { theme, toggleTheme } = useTheme();
+
   const { isAdmin } = useAffiliate();
   const location = useLocation();
   const navigate = useNavigate();
@@ -78,8 +77,14 @@ export const DashboardLayout = () => {
         }`}
       >
         <div className="flex items-center gap-2.5 px-5 pt-5 pb-4">
-          <img src={edenIcon} alt="Eden Desk" className="h-8 w-8 rounded-lg" />
-          <span className="text-lg font-bold text-sidebar-foreground tracking-tight">Eden Desk</span>
+          {selectedCompany?.slug === "z-boyz-towing-recovery" ? (
+            <img src={zBoyzLogo.url} alt="Z Boyz Towing & Recovery" className="h-12 w-[150px] object-cover object-center" />
+          ) : (
+            <>
+              <img src={edenIcon} alt="Eden Desk" className="h-8 w-8 rounded-lg" />
+              <span className="text-lg font-bold text-sidebar-foreground tracking-tight">Eden Desk</span>
+            </>
+          )}
           <div className="ml-auto flex items-center gap-1">
             <NotificationBell />
             <button className="lg:hidden text-sidebar-foreground/60" onClick={() => setSidebarOpen(false)} aria-label="Close navigation">
@@ -131,17 +136,6 @@ export const DashboardLayout = () => {
         </nav>
 
         <div className="px-3 pb-4 space-y-3 mt-auto">
-          <div className="flex items-center justify-between px-3 py-2">
-            <div className="flex items-center gap-3 text-sm text-sidebar-foreground/60">
-              <span className="text-lg">🌙</span>
-              <span className="font-medium">Dark Mode</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Switch checked={theme === "dark"} onCheckedChange={toggleTheme} className="data-[state=checked]:bg-sidebar-primary" />
-              <span className="text-[11px] font-semibold text-sidebar-foreground/40 uppercase">{theme === "dark" ? "On" : "Off"}</span>
-            </div>
-          </div>
-
           <button
             onClick={signOut}
             className="flex items-center gap-3 w-full rounded-lg px-3 py-2.5 text-sm font-medium bg-sidebar-accent/60 text-sidebar-foreground/70 hover:bg-destructive/10 hover:text-destructive transition-all duration-150"

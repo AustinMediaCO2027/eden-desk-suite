@@ -10,7 +10,7 @@ const ThemeContext = createContext<{
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
   const [theme, setTheme] = useState<Theme>(() => {
     if (typeof window !== "undefined") {
-      return (localStorage.getItem("eden-theme") as Theme) || "light";
+      return "light";
     }
     return "light";
   });
@@ -22,7 +22,8 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
     localStorage.setItem("eden-theme", theme);
   }, [theme]);
 
-  const toggleTheme = () => setTheme((prev) => (prev === "light" ? "dark" : "light"));
+  // Site is locked to black-and-white light mode.
+  const toggleTheme = () => setTheme("light");
 
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme }}>
