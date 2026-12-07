@@ -8,4 +8,5 @@
 - [x] Save the supplied Z Boyz FNB details for both authorised owners and verify them in a new invoice preview and PDF.
 - [x] Standardise complete banking details across all seven invoice templates and invoice emails.
 - [x] Restore unfinished invoices, quotes, letterheads, and purchase orders per owner and company after tab switches, reloads, and browser restarts; clear drafts only after save or deliberate cancel.
+- [x] Stop background session/company refreshes from unmounting active forms; verified invoice, quote, letterhead, and purchase-order entries remain intact through 20 seconds of inactivity.
 - [ ] Owner confirms kznexecutiveprotection@gmail.com and sets a permanent password; then run signed-in creation, PDF, and email checks.

@@ -87,6 +87,7 @@ const selectionKey = (userId: string) => `eden-selected-company:${userId}`;
 
 export const CompanyProvider = ({ children }: { children: React.ReactNode }) => {
   const { user, loading: authLoading } = useAuth();
+  const userId = user?.id;
   const [companies, setCompanies] = useState<Company[]>([]);
   const [selectedCompany, setSelectedCompany] = useState<Company | null>(null);
   const [loading, setLoading] = useState(true);
@@ -94,7 +95,7 @@ export const CompanyProvider = ({ children }: { children: React.ReactNode }) => 
   const [error, setError] = useState<string | null>(null);
 
   const refreshCompanies = useCallback(async () => {
-    if (!user) {
+    if (!userId) {
       setCompanies([]);
       setSelectedCompany(null);
       setIsOwner(false);
@@ -109,19 +110,27 @@ export const CompanyProvider = ({ children }: { children: React.ReactNode }) => 
     let { data: ownerAccess, error: accessError } = await supabase
       .from("private_owners")
       .select("user_id")
-      .eq("user_id", user.id)
+      .eq("user_id", userId)
       .maybeSingle();
 
     if (!accessError && !ownerAccess) {
       const { data: claimed } = await supabase.rpc("claim_private_owner");
-      if (claimed) ownerAccess = { user_id: user.id };
+      if (claimed) ownerAccess = { user_id: userId };
     }
 
-    if (accessError || !ownerAccess) {
+    if (accessError) {
+      // Keep an already authorised workspace and its active drafts available
+      // through a transient network failure.
+      setError(accessError.message);
+      setLoading(false);
+      return;
+    }
+
+    if (!ownerAccess) {
       setIsOwner(false);
       setCompanies([]);
       setSelectedCompany(null);
-      setError(accessError?.message || null);
+      setError(null);
       setLoading(false);
       return;
     }
@@ -130,7 +139,7 @@ export const CompanyProvider = ({ children }: { children: React.ReactNode }) => 
     let { data, error: companyError } = await supabase
       .from("companies")
       .select("*")
-      .eq("user_id", user.id)
+      .eq("user_id", userId)
       .order("created_at", { ascending: true });
 
     if (!companyError) {
@@ -139,13 +148,13 @@ export const CompanyProvider = ({ children }: { children: React.ReactNode }) => 
       if (missing.length) {
         const { error: insertError } = await supabase
           .from("companies")
-          .insert(missing.map((seed) => ({ ...seed, user_id: user.id })));
+          .insert(missing.map((seed) => ({ ...seed, user_id: userId })));
         if (insertError) companyError = insertError;
         else {
           const refreshed = await supabase
             .from("companies")
             .select("*")
-            .eq("user_id", user.id)
+            .eq("user_id", userId)
             .order("created_at", { ascending: true });
           data = refreshed.data;
           companyError = refreshed.error;
@@ -154,25 +163,24 @@ export const CompanyProvider = ({ children }: { children: React.ReactNode }) => 
     }
 
     if (companyError) {
+      // A refresh failure must not close the selected company's active form.
       setError(companyError.message);
-      setCompanies([]);
-      setSelectedCompany(null);
       setLoading(false);
       return;
     }
 
     const rows = (data || []) as Company[];
     setCompanies(rows);
-    let savedId = sessionStorage.getItem(selectionKey(user.id));
+    let savedId = sessionStorage.getItem(selectionKey(userId));
     const pendingSlug = localStorage.getItem("eden_pending_company");
     if (pendingSlug) {
       const pending = rows.find((company) => company.slug === pendingSlug);
-      if (pending) { savedId = pending.id; sessionStorage.setItem(selectionKey(user.id), pending.id); }
+      if (pending) { savedId = pending.id; sessionStorage.setItem(selectionKey(userId), pending.id); }
       localStorage.removeItem("eden_pending_company");
     }
     setSelectedCompany(rows.find((company) => company.id === savedId) || null);
     setLoading(false);
-  }, [user]);
+  }, [userId]);
 
   useEffect(() => {
     if (!authLoading) void refreshCompanies();

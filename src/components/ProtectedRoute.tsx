@@ -7,8 +7,11 @@ import { useCompany } from "@/hooks/useCompany";
 export const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { user, loading: authLoading, signOut } = useAuth();
   const { selectedCompany, loading, isOwner } = useCompany();
+  const hasCurrentCompany = Boolean(user && selectedCompany?.user_id === user.id);
 
-  if (authLoading || loading) {
+  // A background refresh must not unmount an active document form. Only show
+  // the full-page loader when there is no company belonging to this account.
+  if (authLoading || (loading && !hasCurrentCompany)) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
         <div className="h-6 w-6 animate-spin rounded-full border-2 border-foreground border-t-transparent" />
@@ -31,6 +34,6 @@ export const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
     );
   }
 
-  if (!selectedCompany) return <Navigate to="/select-company" replace />;
+  if (!selectedCompany || !hasCurrentCompany) return <Navigate to="/select-company" replace />;
   return <>{children}</>;
 };
