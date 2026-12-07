@@ -145,10 +145,10 @@ const DashboardHome = () => {
   };
 
   const quickActions = [
-    { label: "New Invoice", icon: FileSpreadsheet, to: "/dashboard/invoices", color: "bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400" },
-    { label: "New Quote", icon: FileText, to: "/dashboard/quotes", color: "bg-violet-50 dark:bg-violet-500/10 text-violet-600 dark:text-violet-400" },
-    { label: "Letterhead", icon: Mail, to: "/dashboard/letterhead", color: "bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400" },
-    { label: "AI Agent", icon: Bot, to: "/dashboard/ai", color: "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" },
+    { label: "New Invoice", icon: FileSpreadsheet, to: "/dashboard/invoices", color: "text-eden-brand" },
+    { label: "New Quote", icon: FileText, to: "/dashboard/quotes", color: "text-eden-brand" },
+    { label: "Letterhead", icon: Mail, to: "/dashboard/letterhead", color: "text-eden-brand" },
+    { label: "AI Agent", icon: Bot, to: "/dashboard/ai", color: "text-eden-brand" },
   ];
 
   const analyticsCards = [
@@ -157,32 +157,28 @@ const DashboardHome = () => {
       value: formatCurrency(stats.outstanding),
       label: "Total unpaid invoices",
       icon: AlertCircle,
-      iconColor: "text-orange-500",
-      bgColor: "bg-orange-50 dark:bg-orange-500/10",
+      iconColor: "text-eden-brand",
     },
     {
       title: "Due in 30 Days",
       value: formatCurrency(stats.dueSoon),
       label: "Upcoming payments",
       icon: Clock,
-      iconColor: "text-blue-500",
-      bgColor: "bg-blue-50 dark:bg-blue-500/10",
+      iconColor: "text-eden-brand",
     },
     {
       title: "Revenue",
       value: formatCurrency(stats.revenueMonth),
       label: "Paid this month",
       icon: TrendingUp,
-      iconColor: "text-emerald-500",
-      bgColor: "bg-emerald-50 dark:bg-emerald-500/10",
+      iconColor: "text-eden-brand",
     },
     {
       title: "Tasks Due",
       value: stats.tasksDue.toString(),
       label: "Pending tasks",
       icon: CalendarDays,
-      iconColor: "text-violet-500",
-      bgColor: "bg-violet-50 dark:bg-violet-500/10",
+      iconColor: "text-eden-brand",
     },
   ];
 
@@ -214,8 +210,8 @@ const DashboardHome = () => {
         {/* Referral CTA */}
         <Link to="/dashboard/referrals" className="block">
           <div className="rounded-xl border border-border bg-card p-4 hover:shadow-md transition-all duration-200 flex items-center gap-4">
-            <div className="h-10 w-10 rounded-lg bg-foreground/10 flex items-center justify-center shrink-0">
-              <Handshake className="h-5 w-5 text-foreground" />
+            <div className="h-10 w-10 flex items-center justify-center shrink-0">
+              <Handshake className="h-5 w-5 text-eden-brand" />
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold">Invite businesses & earn monthly income</p>
@@ -233,7 +229,7 @@ const DashboardHome = () => {
               to={to}
               className="group flex items-center gap-2.5 p-3 rounded-xl border border-border bg-card hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
             >
-              <div className={`h-8 w-8 rounded-lg ${color} flex items-center justify-center shrink-0`}>
+              <div className={`h-8 w-8 flex items-center justify-center shrink-0 ${color}`}>
                 <Icon className="h-4 w-4" />
               </div>
               <div className="min-w-0">
@@ -246,15 +242,15 @@ const DashboardHome = () => {
 
         {/* Analytics Cards */}
         <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
-          {analyticsCards.map(({ title, value, label, icon: Icon, iconColor, bgColor }) => (
+          {analyticsCards.map(({ title, value, label, icon: Icon, iconColor }) => (
             <div
               key={title}
               className="rounded-xl border border-border bg-card p-3.5 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
             >
               <div className="flex items-center justify-between mb-2">
                 <span className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">{title}</span>
-                <div className={`h-7 w-7 rounded-md ${bgColor} flex items-center justify-center`}>
-                  <Icon className={`h-3.5 w-3.5 ${iconColor}`} />
+                <div className={`h-7 w-7 flex items-center justify-center ${iconColor}`}>
+                  <Icon className="h-3.5 w-3.5" />
                 </div>
               </div>
               <p className="text-lg font-bold tracking-tight">{value}</p>

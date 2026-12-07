@@ -51,6 +51,7 @@
     --eden-surface-hover: 0 0% 95%;
     --eden-glow: 0 0% 9%;
     --eden-subtle: 0 0% 55%;
+    --eden-brand: 358 85% 53%;
   }
 
   .dark {
@@ -97,6 +98,7 @@
     --eden-surface-hover: 0 0% 12%;
     --eden-glow: 0 0% 100%;
     --eden-subtle: 0 0% 40%;
+    --eden-brand: 358 85% 53%;
   }
 }
 

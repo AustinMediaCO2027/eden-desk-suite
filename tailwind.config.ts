@@ -65,6 +65,7 @@ export default {
           "surface-hover": "hsl(var(--eden-surface-hover))",
           glow: "hsl(var(--eden-glow))",
           subtle: "hsl(var(--eden-subtle))",
+          brand: "hsl(var(--eden-brand))",
         },
       },
       borderRadius: {
