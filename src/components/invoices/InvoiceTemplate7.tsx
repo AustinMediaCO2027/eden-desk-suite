@@ -3,6 +3,7 @@ import type { Profile } from "@/hooks/useProfile";
 import type { LineItem } from "@/lib/document-utils";
 import { calculateTotals } from "@/lib/document-utils";
 import type { InvoiceTemplateProps } from "./InvoiceTemplate1";
+import InvoiceBankingDetails from "./InvoiceBankingDetails";
 
 const safeText = (v: string | null | undefined, max: number) => (v || "").trim().slice(0, max);
 const fmt = (v: number) => `R${Number(v || 0).toFixed(2)}`;
@@ -196,24 +197,11 @@ const InvoiceTemplate7 = forwardRef<HTMLDivElement, InvoiceTemplateProps>(
                     <td style={{ fontSize: "2.8mm", color: "#555", padding: "0.8mm 0" }}>: {safeText(profile.company_address, 100)}</td>
                   </tr>
                 )}
-                {profile?.bank_name && (
-                  <tr>
-                    <td style={{ width: "25%", fontSize: "2.8mm", color: "#888", padding: "0.8mm 0" }}>Bank</td>
-                    <td style={{ fontSize: "2.8mm", color: "#555", padding: "0.8mm 0" }}>: {safeText(profile.bank_name, 40)}</td>
-                  </tr>
-                )}
-                {profile?.bank_account_number && (
-                  <tr>
-                    <td style={{ width: "25%", fontSize: "2.8mm", color: "#888", padding: "0.8mm 0" }}>Account #</td>
-                    <td style={{ fontSize: "2.8mm", color: "#555", padding: "0.8mm 0" }}>: {safeText(profile.bank_account_number, 30)}</td>
-                  </tr>
-                )}
-                {profile?.bank_branch_code && (
-                  <tr>
-                    <td style={{ width: "25%", fontSize: "2.8mm", color: "#888", padding: "0.8mm 0" }}>Branch Code</td>
-                    <td style={{ fontSize: "2.8mm", color: "#555", padding: "0.8mm 0" }}>: {safeText(profile.bank_branch_code, 30)}</td>
-                  </tr>
-                )}
+                <tr>
+                  <td colSpan={2} style={{ paddingTop: "2mm" }}>
+                    <InvoiceBankingDetails profile={profile} accent={accent} />
+                  </td>
+                </tr>
               </tbody>
             </table>
           </div>

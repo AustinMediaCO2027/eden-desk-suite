@@ -1,0 +1,1 @@
+UPDATE public.companies SET bank_name = 'First National Bank (FNB)', bank_account_holder = 'Z BOYZ TOWING AND RECOVERIES (PTY) LTD', bank_account_number = '62847268506', bank_branch_code = '260225', updated_at = now() WHERE slug = 'z-boyz-towing-recovery';

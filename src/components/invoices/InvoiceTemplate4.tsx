@@ -3,6 +3,7 @@ import type { Profile } from "@/hooks/useProfile";
 import type { LineItem } from "@/lib/document-utils";
 import { calculateTotals } from "@/lib/document-utils";
 import type { InvoiceTemplateProps } from "./InvoiceTemplate1";
+import InvoiceBankingDetails from "./InvoiceBankingDetails";
 
 const safeText = (v: string | null | undefined, max: number) => (v || "").trim().slice(0, max);
 const fmt = (v: number) => `R${Number(v || 0).toFixed(2)}`;
@@ -153,15 +154,7 @@ const InvoiceTemplate4 = forwardRef<HTMLDivElement, InvoiceTemplateProps>(
                     {notes && <p style={{ margin: "1mm 0 0", fontSize: "2.7mm", color: "#888", whiteSpace: "pre-wrap" }}>{safeText(notes, 3000)}</p>}
                   </td>
                   <td style={{ width: "55%", verticalAlign: "top" }}>
-                    {profile?.bank_name && (
-                      <table style={T}>
-                        <tbody>
-                          <tr><td style={{ fontSize: "2.8mm", color: "#888", padding: "0.5mm 0" }}>Bank name</td><td style={{ ...R, fontSize: "2.8mm", padding: "0.5mm 0" }}>{safeText(profile.bank_name, 40)}</td></tr>
-                          {profile?.bank_branch_code && <tr><td style={{ fontSize: "2.8mm", color: "#888", padding: "0.5mm 0" }}>Branch code</td><td style={{ ...R, fontSize: "2.8mm", padding: "0.5mm 0" }}>{safeText(profile.bank_branch_code, 30)}</td></tr>}
-                          {profile?.bank_account_number && <tr><td style={{ fontSize: "2.8mm", color: "#888", padding: "0.5mm 0" }}>Account #</td><td style={{ ...R, fontSize: "2.8mm", padding: "0.5mm 0" }}>{safeText(profile.bank_account_number, 30)}</td></tr>}
-                        </tbody>
-                      </table>
-                    )}
+                    <InvoiceBankingDetails profile={profile} accent={accent} />
                   </td>
                 </tr>
               </tbody>

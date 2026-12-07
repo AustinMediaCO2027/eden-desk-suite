@@ -3,6 +3,7 @@ import type { Profile } from "@/hooks/useProfile";
 import type { LineItem } from "@/lib/document-utils";
 import { calculateTotals } from "@/lib/document-utils";
 import type { InvoiceTemplateProps } from "./InvoiceTemplate1";
+import InvoiceBankingDetails from "./InvoiceBankingDetails";
 
 const safeText = (v: string | null | undefined, max: number) => (v || "").trim().slice(0, max);
 const fmt = (v: number) => `R${Number(v || 0).toFixed(2)}`;
@@ -179,11 +180,10 @@ const InvoiceTemplate5 = forwardRef<HTMLDivElement, InvoiceTemplateProps>(
               <tbody>
                 <tr>
                   <td style={{ width: "55%", verticalAlign: "top" }}>
-                    <p style={{ margin: 0, fontSize: "2.8mm", color: "#555" }}>{safeText(profile?.company_name, 60)}</p>
-                    {profile?.bank_name && <p style={{ margin: "0.5mm 0 0", fontSize: "2.8mm", color: "#555" }}>Bank name: {safeText(profile.bank_name, 40)}</p>}
-                    {profile?.bank_branch_code && <p style={{ margin: "0.5mm 0 0", fontSize: "2.8mm", color: "#555" }}>Branch code: {safeText(profile.bank_branch_code, 30)}</p>}
-                    {profile?.bank_account_number && <p style={{ margin: "0.5mm 0 0", fontSize: "2.8mm", color: "#555" }}>Account number: {safeText(profile.bank_account_number, 30)}</p>}
-                    <p style={{ margin: "1mm 0 0", fontSize: "2.8mm", fontWeight: 600, color: accent }}>Please use as {safeText(documentNumber, 30)} as a reference number</p>
+                    <div style={{ marginBottom: "2mm" }}>
+                      <InvoiceBankingDetails profile={profile} accent={accent} />
+                    </div>
+                    <p style={{ margin: "1mm 0 0", fontSize: "2.8mm", fontWeight: 600, color: accent }}>Please use {safeText(documentNumber, 30)} as the payment reference</p>
                   </td>
                   <td style={{ width: "45%", verticalAlign: "top", textAlign: "right" }}>
                     {notes && <p style={{ margin: 0, fontSize: "2.7mm", color: "#888", whiteSpace: "pre-wrap" }}>{safeText(notes, 3000)}</p>}

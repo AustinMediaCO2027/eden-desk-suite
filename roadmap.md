@@ -5,4 +5,6 @@
 - [x] Remove advertisements, upgrade prompts, plan gates, billing navigation, and subscription purchase flows while preserving document payment details.
 - [x] Scope clients, invoices, quotes, letterheads, and related business activity to the selected company.
 - [x] Verify signed-out access, non-owner restrictions, company details, historical snapshots, tests, and the build.
+- [x] Save the supplied Z Boyz FNB details for both authorised owners and verify them in a new invoice preview and PDF.
+- [x] Standardise complete banking details across all seven invoice templates and invoice emails.
 - [ ] Owner confirms kznexecutiveprotection@gmail.com and sets a permanent password; then run signed-in creation, PDF, and email checks.

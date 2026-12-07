@@ -10,6 +10,7 @@ import { Send, X, Mail, ExternalLink } from "lucide-react";
 import { generateDocumentPDFBase64 } from "@/lib/pdf";
 import { useAuthGate } from "@/components/SignInPromptDialog";
 import { isValidEmailAddress, sanitizeDocumentFilename } from "@/lib/document-export-utils";
+import { getInvoiceBankingDetails } from "@/lib/invoice-banking";
 
 interface SendDocumentDialogProps {
   type: "invoice" | "quote";
@@ -229,6 +230,7 @@ function buildEmailHtml({ type, documentNumber, clientName, email, date, dueDate
       <td style="padding: 8px 12px; border-bottom: 1px solid #e5e7eb; color: #374151; font-size: 13px; text-align: right; font-weight: 600;">R${Number(item.amount).toFixed(2)}</td>
     </tr>
   `).join("");
+  const banking = type === "invoice" ? getInvoiceBankingDetails(profile) : null;
 
   return `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -253,15 +255,15 @@ function buildEmailHtml({ type, documentNumber, clientName, email, date, dueDate
           <tr><td style="color: #6b7280; padding: 4px 0;">Tax (${taxRate}%)</td><td style="text-align: right; color: #374151;">R${taxAmount.toFixed(2)}</td></tr>
           <tr><td style="padding: 8px 0; font-weight: 700; font-size: 16px; border-top: 2px solid ${brandColor}; color: #111827;">Total</td><td style="text-align: right; padding: 8px 0; font-weight: 700; font-size: 16px; border-top: 2px solid ${brandColor}; color: ${brandColor};">R${total.toFixed(2)}</td></tr>
         </table>
-        ${type === "invoice" && profile?.bank_name ? `
+        ${banking ? `
           <div style="margin-top: 8px; padding: 16px; background: #f9fafb; border-radius: 6px; border-left: 3px solid ${brandColor};">
             <p style="font-size: 11px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 8px;">Banking Details</p>
             <table style="font-size: 13px; color: #374151;">
-              <tr><td style="padding: 2px 12px 2px 0; color: #6b7280;">Bank:</td><td>${profile.bank_name}</td></tr>
-              <tr><td style="padding: 2px 12px 2px 0; color: #6b7280;">Account Holder:</td><td>${profile.bank_account_holder}</td></tr>
-              <tr><td style="padding: 2px 12px 2px 0; color: #6b7280;">Account Number:</td><td>${profile.bank_account_number}</td></tr>
-              <tr><td style="padding: 2px 12px 2px 0; color: #6b7280;">Branch Code:</td><td>${profile.bank_branch_code}</td></tr>
-              ${profile.bank_account_type ? `<tr><td style="padding: 2px 12px 2px 0; color: #6b7280;">Account Type:</td><td>${profile.bank_account_type}</td></tr>` : ""}
+              ${banking.bankName ? `<tr><td style="padding: 2px 12px 2px 0; color: #6b7280;">Bank:</td><td>${banking.bankName}</td></tr>` : ""}
+              <tr><td style="padding: 2px 12px 2px 0; color: #6b7280;">Account Holder:</td><td>${banking.accountHolder}</td></tr>
+              ${banking.accountNumber ? `<tr><td style="padding: 2px 12px 2px 0; color: #6b7280;">Account Number:</td><td>${banking.accountNumber}</td></tr>` : ""}
+              ${banking.branchCode ? `<tr><td style="padding: 2px 12px 2px 0; color: #6b7280;">Branch Code:</td><td>${banking.branchCode}</td></tr>` : ""}
+              ${banking.accountType ? `<tr><td style="padding: 2px 12px 2px 0; color: #6b7280;">Account Type:</td><td>${banking.accountType}</td></tr>` : ""}
             </table>
           </div>
         ` : ""}

@@ -38,7 +38,7 @@ describe("private company document profiles", () => {
     expect(profile.bank_branch_code).toBe("260225");
   });
 
-  it("never copies KZN banking or branding into Z Boyz", () => {
+  it("keeps Z Boyz's own banking and branding separate from KZN", () => {
     const zBoyz = company({
       id: "company-2",
       slug: "z-boyz-towing-recovery",
@@ -47,16 +47,18 @@ describe("private company document profiles", () => {
       company_alt_phone: "081 560 9824",
       company_address: "S261 Umlazi Township, Umlazi, KwaZulu-Natal, 4066",
       logo_url: "https://example.com/z-boyz.png",
-      bank_name: null,
-      bank_account_number: null,
-      bank_branch_code: null,
+      bank_name: "First National Bank (FNB)",
+      bank_account_holder: "Z BOYZ TOWING AND RECOVERIES (PTY) LTD",
+      bank_account_number: "62847268506",
+      bank_branch_code: "260225",
     });
     const profile = companyToProfile(zBoyz);
     expect(profile.company_phone).toBe("082 283 2402 / 081 560 9824");
     expect(profile.logo_url).toBe("https://example.com/z-boyz.png");
-    expect(profile.bank_name).toBe("");
-    expect(profile.bank_account_number).toBe("");
-    expect(profile.bank_branch_code).toBe("");
+    expect(profile.bank_name).toBe("First National Bank (FNB)");
+    expect(profile.bank_account_holder).toBe("Z BOYZ TOWING AND RECOVERIES (PTY) LTD");
+    expect(profile.bank_account_number).toBe("62847268506");
+    expect(profile.bank_branch_code).toBe("260225");
   });
 
   it("keeps an existing document's original company snapshot after switching companies", () => {

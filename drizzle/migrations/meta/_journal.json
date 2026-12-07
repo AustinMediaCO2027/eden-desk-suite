@@ -43,6 +43,13 @@
       "when": 1796632916841,
       "tag": "0005_add_vehicle_info",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796638393969,
+      "tag": "0006_add_z_boyz_banking_details",
+      "breakpoints": true
     }
   ]
 }
