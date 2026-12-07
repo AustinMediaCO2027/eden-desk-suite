@@ -3,7 +3,6 @@ import { Building2, Check, LogOut, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { useCompany, type Company } from "@/hooks/useCompany";
-import edenLogo from "@/assets/eden_desk_logo.png";
 
 const CompanySelect = () => {
   const { user, loading: authLoading, signOut } = useAuth();
@@ -20,8 +19,7 @@ const CompanySelect = () => {
   return (
     <div className="min-h-screen bg-background px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-5xl">
-        <header className="mb-10 flex items-center justify-between">
-          <img src={edenLogo} alt="Eden Desk" className="h-9 w-auto dark:invert" />
+        <header className="mb-10 flex items-center justify-end">
           <Button variant="ghost" size="sm" onClick={signOut}>
             <LogOut className="mr-2 h-4 w-4" /> Sign out
           </Button>
