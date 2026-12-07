@@ -21,7 +21,7 @@ import {
   ArrowLeftRight,
   Building2,
 } from "lucide-react";
-import edenIcon from "@/assets/eden_desk_icon.png";
+import kznLogo from "@/assets/kzn_executive_protection_logo.png.asset.json";
 import { NotificationBell } from "@/components/dashboard/NotificationBell";
 import zBoyzLogo from "@/assets/z_boyz_logo.png.asset.json";
 import aiAgentIcon from "@/assets/ai-agent-icon.png.asset.json";
@@ -70,10 +70,7 @@ export const DashboardLayout = () => {
           {selectedCompany?.slug === "z-boyz-towing-recovery" ? (
             <img src={zBoyzLogo.url} alt="Z Boyz Towing & Recovery" className="h-12 w-[150px] object-cover object-center" />
           ) : (
-            <>
-              <img src={edenIcon} alt="Eden Desk" className="h-8 w-8 rounded-lg" />
-              <span className="text-lg font-bold text-sidebar-foreground tracking-tight">Eden Desk</span>
-            </>
+            <img src={kznLogo.url} alt="KZN Executive Protection" className="h-12 w-auto max-w-[150px] object-contain object-left" />
           )}
           <div className="ml-auto flex items-center gap-1">
             <NotificationBell />
