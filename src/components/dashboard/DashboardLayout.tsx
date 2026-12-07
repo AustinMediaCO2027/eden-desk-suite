@@ -15,8 +15,6 @@ import {
   X,
   Users,
   FolderOpen,
-  Gift,
-  Shield,
   ClipboardList,
   Receipt,
   BarChart3,
@@ -24,7 +22,6 @@ import {
   Building2,
 } from "lucide-react";
 import edenIcon from "@/assets/eden_desk_icon.png";
-import { useAffiliate } from "@/hooks/useAffiliate";
 import { NotificationBell } from "@/components/dashboard/NotificationBell";
 import zBoyzLogo from "@/assets/z_boyz_logo.png.asset.json";
 import aiAgentIcon from "@/assets/ai-agent-icon.png.asset.json";
@@ -40,7 +37,6 @@ const navItems = [
   { to: "/dashboard/clients", icon: Users, label: "Clients" },
   { to: "/dashboard/files", icon: FolderOpen, label: "Files" },
   { to: "/dashboard/tasks", icon: CalendarDays, label: "Tasks" },
-  { to: "/dashboard/referrals", icon: Gift, label: "Referrals" },
   { to: "/dashboard/ai", icon: Bot, iconSrc: aiAgentIcon.url, label: "AI Agent" },
   { to: "/dashboard/settings", icon: Settings, label: "Settings" },
 ];
@@ -49,15 +45,9 @@ export const DashboardLayout = () => {
   const { signOut } = useAuth();
   const { selectedCompany, clearSelectedCompany } = useCompany();
 
-  const { isAdmin } = useAffiliate();
   const location = useLocation();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-
-  const allNavItems = [
-    ...navItems,
-    ...(isAdmin ? [{ to: "/dashboard/admin/affiliates", icon: Shield, label: "Admin Affiliates" }] : []),
-  ];
 
   const switchCompany = () => {
     clearSelectedCompany();
@@ -111,7 +101,7 @@ export const DashboardLayout = () => {
         </div>
 
         <nav className="flex-1 px-3 pt-2 overflow-y-auto space-y-1">
-          {allNavItems.map(({ to, icon: Icon, label, iconSrc }) => {
+          {navItems.map(({ to, icon: Icon, label, iconSrc }) => {
             const isActive = location.pathname === to;
             return (
               <Link

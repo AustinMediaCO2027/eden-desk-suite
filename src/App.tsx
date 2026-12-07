@@ -23,8 +23,6 @@ import FilesPage from "./pages/dashboard/FilesPage";
 import PurchaseOrdersPage from "./pages/dashboard/PurchaseOrdersPage";
 import StatementsPage from "./pages/dashboard/StatementsPage";
 import ReportsPage from "./pages/dashboard/ReportsPage";
-import ReferralsPage from "./pages/dashboard/ReferralsPage";
-import AdminAffiliatesPage from "./pages/dashboard/AdminAffiliatesPage";
 import NotFound from "./pages/NotFound";
 import SharedFilePage from "./pages/SharedFilePage";
 import ResetPassword from "./pages/ResetPassword";
@@ -70,11 +68,9 @@ const App = () => (
                     <Route path="clients" element={<ClientsPage />} />
                     <Route path="files" element={<FilesPage />} />
                     <Route path="tasks" element={<TasksPage />} />
-                    <Route path="referrals" element={<ReferralsPage />} />
                     <Route path="ai" element={<AIAgentPage />} />
                     <Route path="billing" element={<Navigate to="/dashboard" replace />} />
                     <Route path="settings" element={<SettingsPage />} />
-                    <Route path="admin/affiliates" element={<AdminAffiliatesPage />} />
                   </Route>
                   <Route path="/shared/:token" element={<SharedFilePage />} />
                   <Route path="/share/:token" element={<SharedFilePage />} />
