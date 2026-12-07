@@ -22,6 +22,7 @@ import { useCompany } from "@/hooks/useCompany";
 import { createCompanySnapshot, profileFromSnapshot } from "@/lib/company-profile";
 import { addressWithVehicle, isVehicleCompany, type VehicleInfo } from "@/lib/vehicle";
 import VehicleInfoFields from "@/components/dashboard/VehicleInfoFields";
+import { usePersistentDraft } from "@/hooks/usePersistentDraft";
 
 interface QuoteForm {
   id?: string;
@@ -62,7 +63,7 @@ const QuotesPage = () => {
   const { toast } = useToast();
   const { requireAuth, gateDialog } = useAuthGate("create your quote");
   const [quotes, setQuotes] = useState<any[]>([]);
-  const [editing, setEditing] = useState<QuoteForm | null>(null);
+  const [editing, setEditing, clearQuoteDraft] = usePersistentDraft<QuoteForm>("quote", user?.id, selectedCompany?.id);
   const [previewing, setPreviewing] = useState(false);
   const [previewTemplate, setPreviewTemplate] = useState<string>("");
   const [showSendDialog, setShowSendDialog] = useState(false);
@@ -119,7 +120,7 @@ const QuotesPage = () => {
       toast({ title: "Error", description: error.message, variant: "destructive" });
     } else {
       toast({ title: "Saved", description: "Quote saved successfully." });
-      setEditing(null);
+      clearQuoteDraft();
       fetchQuotes();
     }
   };
@@ -306,7 +307,7 @@ const QuotesPage = () => {
       <div className="space-y-6 max-w-4xl">
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-bold">{editing.id ? "Edit Quote" : "New Quote"}</h1>
-          <Button variant="ghost" size="sm" onClick={() => setEditing(null)}><X className="h-4 w-4" /></Button>
+          <Button variant="ghost" size="sm" onClick={() => clearQuoteDraft()}><X className="h-4 w-4" /></Button>
         </div>
 
         {/* Company Profile Banner */}

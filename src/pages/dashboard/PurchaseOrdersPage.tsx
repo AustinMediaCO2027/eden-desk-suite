@@ -28,6 +28,7 @@ import {
   type PurchaseOrderRecord,
 } from "@/lib/accounting-types";
 import { formatDisplayDate, formatMoney, toISODate } from "@/lib/accounting-utils";
+import { usePersistentDraft } from "@/hooks/usePersistentDraft";
 import {
   ClipboardList,
   Copy,
@@ -106,7 +107,7 @@ const PurchaseOrdersPage = () => {
 
   const [orders, setOrders] = useState<PurchaseOrderRecord[]>([]);
   const [loading, setLoading] = useState(true);
-  const [draft, setDraft] = useState<DraftPurchaseOrder | null>(null);
+  const [draft, setDraft, clearPurchaseOrderDraft] = usePersistentDraft<DraftPurchaseOrder>("purchase-order", user?.id, profile?.id);
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -221,7 +222,7 @@ const PurchaseOrdersPage = () => {
       return;
     }
     toast({ title: draft.id ? "Purchase order updated" : "Purchase order created" });
-    setDraft(null);
+    clearPurchaseOrderDraft();
     fetchOrders();
   };
 
@@ -331,7 +332,7 @@ const PurchaseOrdersPage = () => {
         <div className="space-y-5 rounded-xl border border-border bg-card p-5">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold">{draft.id ? `Edit ${draft.po_number}` : `New ${draft.po_number}`}</h2>
-            <Button variant="ghost" size="sm" onClick={() => setDraft(null)}>
+            <Button variant="ghost" size="sm" onClick={() => clearPurchaseOrderDraft()}>
               <X className="h-4 w-4" />
             </Button>
           </div>

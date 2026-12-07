@@ -19,6 +19,7 @@ import SendLetterheadDialog from "@/components/dashboard/SendLetterheadDialog";
 import { useCompany } from "@/hooks/useCompany";
 import { createCompanySnapshot, profileFromSnapshot } from "@/lib/company-profile";
 import type { Json } from "@/integrations/supabase/types";
+import { usePersistentDraft } from "@/hooks/usePersistentDraft";
 
 interface LetterheadForm {
   id?: string;
@@ -66,7 +67,7 @@ const LetterheadPage = () => {
   const { toast } = useToast();
   const { requireAuth, gateDialog } = useAuthGate("create your letterhead");
   const [letterheads, setLetterheads] = useState<any[]>([]);
-  const [editing, setEditing] = useState<LetterheadForm | null>(null);
+  const [editing, setEditing, clearLetterheadDraft] = usePersistentDraft<LetterheadForm>("letterhead", user?.id, selectedCompany?.id);
   const [previewing, setPreviewing] = useState(false);
   const [aiLoading, setAiLoading] = useState(false);
   const [aiPrompt, setAiPrompt] = useState("");
@@ -112,7 +113,7 @@ const LetterheadPage = () => {
       toast({ title: "Error", description: error.message, variant: "destructive" });
     } else {
       toast({ title: "Saved" });
-      setEditing(null);
+      clearLetterheadDraft();
       fetchLetterheads();
     }
   };
@@ -281,7 +282,7 @@ const LetterheadPage = () => {
       <div className="space-y-6 max-w-4xl">
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-bold">{editing.id ? "Edit Letterhead" : "New Letterhead"}</h1>
-          <Button variant="ghost" size="sm" onClick={() => setEditing(null)}><X className="h-4 w-4" /></Button>
+          <Button variant="ghost" size="sm" onClick={() => clearLetterheadDraft()}><X className="h-4 w-4" /></Button>
         </div>
 
         <LogoUploadWidget logoUrl={profile?.logo_url} />
