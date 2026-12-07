@@ -163,7 +163,13 @@ export const CompanyProvider = ({ children }: { children: React.ReactNode }) => 
 
     const rows = (data || []) as Company[];
     setCompanies(rows);
-    const savedId = sessionStorage.getItem(selectionKey(user.id));
+    let savedId = sessionStorage.getItem(selectionKey(user.id));
+    const pendingSlug = localStorage.getItem("eden_pending_company");
+    if (pendingSlug) {
+      const pending = rows.find((company) => company.slug === pendingSlug);
+      if (pending) { savedId = pending.id; sessionStorage.setItem(selectionKey(user.id), pending.id); }
+      localStorage.removeItem("eden_pending_company");
+    }
     setSelectedCompany(rows.find((company) => company.id === savedId) || null);
     setLoading(false);
   }, [user]);

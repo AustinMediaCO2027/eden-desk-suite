@@ -29,6 +29,13 @@
       "when": 1796566706101,
       "tag": "0003_preserve_existing_records_for_confirmed_owner",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796629920796,
+      "tag": "0004_migration",
+      "breakpoints": true
     }
   ]
 }
