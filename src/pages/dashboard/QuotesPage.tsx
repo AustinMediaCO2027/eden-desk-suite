@@ -20,6 +20,8 @@ import type { Json } from "@/integrations/supabase/types";
 import { useAuthGate } from "@/components/SignInPromptDialog";
 import { useCompany } from "@/hooks/useCompany";
 import { createCompanySnapshot, profileFromSnapshot } from "@/lib/company-profile";
+import { addressWithVehicle, isVehicleCompany, type VehicleInfo } from "@/lib/vehicle";
+import VehicleInfoFields from "@/components/dashboard/VehicleInfoFields";
 
 interface QuoteForm {
   id?: string;
@@ -29,6 +31,7 @@ interface QuoteForm {
   client_name: string;
   client_email: string;
   client_address: string;
+  vehicle_info: VehicleInfo;
   date: string;
   items: LineItem[];
   tax_rate: number;
@@ -43,6 +46,7 @@ const emptyQuote = (company: NonNullable<ReturnType<typeof useCompany>["selected
   client_name: "",
   client_email: "",
   client_address: "",
+  vehicle_info: {},
   date: new Date().toISOString().split("T")[0],
   items: [emptyLineItem()],
   tax_rate: 15,
@@ -93,6 +97,7 @@ const QuotesPage = () => {
       client_name: editing.client_name,
       client_email: editing.client_email,
       client_address: editing.client_address,
+      vehicle_info: editing.vehicle_info as unknown as Json,
       date: editing.date,
       items: editing.items as unknown as Json,
       tax_rate: editing.tax_rate,
@@ -133,6 +138,7 @@ const QuotesPage = () => {
       client_name: q.client_name,
       client_email: q.client_email || "",
       client_address: q.client_address || "",
+      vehicle_info: (q.vehicle_info as VehicleInfo) || {},
       date: q.date || "",
       items: (q.items as LineItem[]) || [emptyLineItem()],
       tax_rate: q.tax_rate || 15,
@@ -156,6 +162,7 @@ const QuotesPage = () => {
       client_name: q.client_name,
       client_email: q.client_email || "",
       client_address: q.client_address || "",
+      vehicle_info: q.vehicle_info ?? null,
       date: new Date().toISOString().split("T")[0],
       due_date: new Date(Date.now() + 30 * 86400000).toISOString().split("T")[0],
       items: q.items as unknown as Json,
@@ -196,7 +203,7 @@ const QuotesPage = () => {
                   date: editing.date,
                   clientName: editing.client_name,
                   clientEmail: editing.client_email,
-                  clientAddress: editing.client_address,
+                  clientAddress: addressWithVehicle(editing.client_address, editing.vehicle_info),
                   items: editing.items,
                   taxRate: editing.tax_rate,
                   notes: editing.notes,
@@ -222,7 +229,7 @@ const QuotesPage = () => {
             documentNumber={editing.quote_number}
             clientEmail={editing.client_email}
             clientName={editing.client_name}
-            clientAddress={editing.client_address}
+            clientAddress={addressWithVehicle(editing.client_address, editing.vehicle_info)}
             total={calculateTotals(editing.items, editing.tax_rate).total}
             items={editing.items}
             taxRate={editing.tax_rate}
@@ -280,7 +287,7 @@ const QuotesPage = () => {
             date={editing.date}
             clientName={editing.client_name}
             clientEmail={editing.client_email}
-            clientAddress={editing.client_address}
+            clientAddress={addressWithVehicle(editing.client_address, editing.vehicle_info)}
             items={editing.items}
             taxRate={editing.tax_rate}
             notes={editing.notes}
@@ -324,6 +331,9 @@ const QuotesPage = () => {
           <div className="space-y-2"><Label>Date</Label><Input type="date" value={editing.date} onChange={e => setEditing({ ...editing, date: e.target.value })} className="bg-secondary" /></div>
         </div>
         <div className="space-y-2"><Label>Client Address</Label><Textarea value={editing.client_address} onChange={e => setEditing({ ...editing, client_address: e.target.value })} className="bg-secondary" rows={2} /></div>
+        {isVehicleCompany(selectedCompany?.company_name) && (
+          <VehicleInfoFields value={editing.vehicle_info} onChange={v => setEditing({ ...editing, vehicle_info: v })} />
+        )}
         <div>
           <Label className="mb-2 block">Line Items</Label>
           <div className="space-y-2">
@@ -386,7 +396,7 @@ const QuotesPage = () => {
                     <FileText className="h-4 w-4 mr-1" /> Invoice
                   </Button>
                 )}
-                <Button variant="ghost" size="sm" title="Duplicate" onClick={(e) => { e.stopPropagation(); setEditing({ ...emptyQuote(selectedCompany!), client_name: q.client_name, client_email: q.client_email || "", client_address: q.client_address || "", items: (q.items as LineItem[]) || [emptyLineItem()], tax_rate: q.tax_rate || 15, notes: q.notes || "", status: "pending" }); }}>
+                <Button variant="ghost" size="sm" title="Duplicate" onClick={(e) => { e.stopPropagation(); setEditing({ ...emptyQuote(selectedCompany!), client_name: q.client_name, client_email: q.client_email || "", client_address: q.client_address || "", vehicle_info: (q.vehicle_info as VehicleInfo) || {}, items: (q.items as LineItem[]) || [emptyLineItem()], tax_rate: q.tax_rate || 15, notes: q.notes || "", status: "pending" }); }}>
                   <Copy className="h-4 w-4" />
                 </Button>
                 <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); loadQuote(q); setPreviewing(true); }}>

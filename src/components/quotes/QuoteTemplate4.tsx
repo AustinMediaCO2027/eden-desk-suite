@@ -59,7 +59,7 @@ const QuoteTemplate4 = forwardRef<HTMLDivElement, QuoteTemplateProps>(
               <td style={{ width: "36%", verticalAlign: "top" }}>
                 <p style={{ margin: 0, fontSize: "2.6mm", color: "#888", fontWeight: 600 }}>Prepared for</p>
                 <p style={{ margin: "1mm 0 0", fontSize: "3.2mm", fontWeight: 600 }}>{safeText(clientName, 60)}</p>
-                {clientAddress && <p style={{ margin: "0.6mm 0 0", fontSize: "2.8mm", color: "#555", whiteSpace: "pre-wrap" }}>{safeText(clientAddress, 100)}</p>}
+                {clientAddress && <p style={{ margin: "0.6mm 0 0", fontSize: "2.8mm", color: "#555", whiteSpace: "pre-wrap" }}>{safeText(clientAddress, 320)}</p>}
                 {clientEmail && <p style={{ margin: "0.5mm 0 0", fontSize: "2.8mm", color: "#555" }}>{safeText(clientEmail, 50)}</p>}
               </td>
               <td style={{ width: "36%", verticalAlign: "top", textAlign: "right" }}>

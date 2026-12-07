@@ -61,7 +61,7 @@ const InvoiceTemplate6 = forwardRef<HTMLDivElement, InvoiceTemplateProps>(
                 <td style={{ width: "50%", verticalAlign: "top", borderRight: "0.3mm solid #f0f0f0", paddingRight: "4mm" }}>
                   <p style={{ margin: 0, fontSize: "2.6mm", color: "#888", fontWeight: 600 }}>To</p>
                   <p style={{ margin: "1.5mm 0 0", fontSize: "3.2mm", fontWeight: 600 }}>{safeText(clientName, 60)}</p>
-                  {clientAddress && <p style={{ margin: "0.8mm 0 0", fontSize: "2.8mm", color: "#666", whiteSpace: "pre-wrap" }}>{safeText(clientAddress, 100)}</p>}
+                  {clientAddress && <p style={{ margin: "0.8mm 0 0", fontSize: "2.8mm", color: "#666", whiteSpace: "pre-wrap" }}>{safeText(clientAddress, 320)}</p>}
                   {clientEmail && <p style={{ margin: "0.5mm 0 0", fontSize: "2.8mm", color: "#666" }}>{safeText(clientEmail, 50)}</p>}
                 </td>
                 <td style={{ width: "50%", verticalAlign: "top", paddingLeft: "4mm" }}>

@@ -541,6 +541,7 @@ export type Database = {
           total: number | null
           updated_at: string | null
           user_id: string
+          vehicle_info: Json | null
         }
         ComputedFields: never
         Insert: {
@@ -563,6 +564,7 @@ export type Database = {
           total?: number | null
           updated_at?: string | null
           user_id: string
+          vehicle_info?: Json | null
         }
         Update: {
           client_address?: string | null
@@ -584,6 +586,7 @@ export type Database = {
           total?: number | null
           updated_at?: string | null
           user_id?: string
+          vehicle_info?: Json | null
         }
         Relationships: [
           {
@@ -1156,6 +1159,7 @@ export type Database = {
           total: number | null
           updated_at: string | null
           user_id: string
+          vehicle_info: Json | null
         }
         ComputedFields: never
         Insert: {
@@ -1177,6 +1181,7 @@ export type Database = {
           total?: number | null
           updated_at?: string | null
           user_id: string
+          vehicle_info?: Json | null
         }
         Update: {
           client_address?: string | null
@@ -1197,6 +1202,7 @@ export type Database = {
           total?: number | null
           updated_at?: string | null
           user_id?: string
+          vehicle_info?: Json | null
         }
         Relationships: [
           {

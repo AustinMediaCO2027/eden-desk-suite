@@ -19,6 +19,8 @@ import type { Json } from "@/integrations/supabase/types";
 import { useAuthGate } from "@/components/SignInPromptDialog";
 import { useCompany } from "@/hooks/useCompany";
 import { createCompanySnapshot, profileFromSnapshot } from "@/lib/company-profile";
+import { addressWithVehicle, isVehicleCompany, type VehicleInfo } from "@/lib/vehicle";
+import VehicleInfoFields from "@/components/dashboard/VehicleInfoFields";
 
 interface InvoiceForm {
   id?: string;
@@ -28,6 +30,7 @@ interface InvoiceForm {
   client_name: string;
   client_email: string;
   client_address: string;
+  vehicle_info: VehicleInfo;
   date: string;
   due_date: string;
   items: LineItem[];
@@ -43,6 +46,7 @@ const emptyInvoice = (company: NonNullable<ReturnType<typeof useCompany>["select
   client_name: "",
   client_email: "",
   client_address: "",
+  vehicle_info: {},
   date: new Date().toISOString().split("T")[0],
   due_date: new Date(Date.now() + 30 * 86400000).toISOString().split("T")[0],
   items: [emptyLineItem()],
@@ -98,6 +102,7 @@ const InvoicesPage = () => {
       client_name: editing.client_name,
       client_email: editing.client_email,
       client_address: editing.client_address,
+      vehicle_info: editing.vehicle_info as unknown as Json,
       date: editing.date,
       due_date: editing.due_date,
       items: editing.items as unknown as Json,
@@ -139,6 +144,7 @@ const InvoicesPage = () => {
       client_name: inv.client_name,
       client_email: inv.client_email || "",
       client_address: inv.client_address || "",
+      vehicle_info: (inv.vehicle_info as VehicleInfo) || {},
       date: inv.date || "",
       due_date: inv.due_date || "",
       items: (inv.items as LineItem[]) || [emptyLineItem()],
@@ -171,7 +177,7 @@ const InvoicesPage = () => {
                   dueDate: editing.due_date,
                   clientName: editing.client_name,
                   clientEmail: editing.client_email,
-                  clientAddress: editing.client_address,
+                  clientAddress: addressWithVehicle(editing.client_address, editing.vehicle_info),
                   items: editing.items,
                   taxRate: editing.tax_rate,
                   notes: editing.notes,
@@ -197,7 +203,7 @@ const InvoicesPage = () => {
             documentNumber={editing.invoice_number}
             clientEmail={editing.client_email}
             clientName={editing.client_name}
-            clientAddress={editing.client_address}
+            clientAddress={addressWithVehicle(editing.client_address, editing.vehicle_info)}
             total={calculateTotals(editing.items, editing.tax_rate).total}
             items={editing.items}
             taxRate={editing.tax_rate}
@@ -258,7 +264,7 @@ const InvoicesPage = () => {
             dueDate={editing.due_date}
             clientName={editing.client_name}
             clientEmail={editing.client_email}
-            clientAddress={editing.client_address}
+            clientAddress={addressWithVehicle(editing.client_address, editing.vehicle_info)}
             items={editing.items}
             taxRate={editing.tax_rate}
             notes={editing.notes}
@@ -323,6 +329,9 @@ const InvoicesPage = () => {
           <Label>Client Address</Label>
           <Textarea value={editing.client_address} onChange={e => setEditing({ ...editing, client_address: e.target.value })} className="bg-secondary" rows={2} />
         </div>
+        {isVehicleCompany(selectedCompany?.company_name) && (
+          <VehicleInfoFields value={editing.vehicle_info} onChange={v => setEditing({ ...editing, vehicle_info: v })} />
+        )}
 
         <div>
           <Label className="mb-2 block">Line Items</Label>
@@ -424,7 +433,7 @@ const InvoicesPage = () => {
                     {inv.status}
                   </span>
                 </div>
-                <Button variant="ghost" size="sm" title="Duplicate" onClick={(e) => { e.stopPropagation(); setEditing({ ...emptyInvoice(selectedCompany!), client_name: inv.client_name, client_email: inv.client_email || "", client_address: inv.client_address || "", items: (inv.items as LineItem[]) || [emptyLineItem()], tax_rate: inv.tax_rate ?? 15, notes: inv.notes || "", status: "draft" }); }}>
+                <Button variant="ghost" size="sm" title="Duplicate" onClick={(e) => { e.stopPropagation(); setEditing({ ...emptyInvoice(selectedCompany!), client_name: inv.client_name, client_email: inv.client_email || "", client_address: inv.client_address || "", vehicle_info: (inv.vehicle_info as VehicleInfo) || {}, items: (inv.items as LineItem[]) || [emptyLineItem()], tax_rate: inv.tax_rate ?? 15, notes: inv.notes || "", status: "draft" }); }}>
                   <Copy className="h-4 w-4" />
                 </Button>
                 <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); loadInvoice(inv); setPreviewing(true); }}>
