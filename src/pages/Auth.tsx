@@ -10,6 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import authBanner from "@/assets/security-banner.png.asset.json";
 import { lovable } from "@/integrations/lovable/index";
+import { normalizeLoginIdentifier } from "@/lib/auth-identifier";
 
 const BUSINESSES = [
   { slug: "kzn-executive-protection", name: "KZN Executive Protection", logo: "https://ezbgywgmcowmhwmyrldm.supabase.co/storage/v1/object/public/logos/companies%2Fkzn-executive-protection.jpg" },
@@ -48,7 +49,7 @@ const Auth = () => {
         toast({ title: "Check your email", description: "Password reset link sent." });
       } else {
         localStorage.setItem(PENDING_COMPANY_KEY, business);
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { error } = await supabase.auth.signInWithPassword({ email: normalizeLoginIdentifier(email), password });
         if (error) throw error;
       }
     } catch (err: any) {
@@ -104,15 +105,15 @@ const Auth = () => {
             <div className="flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" /></div>
             <form onSubmit={handleSubmit} className="space-y-5">
               <div className="space-y-1.5">
-                <Label htmlFor="email" className="text-sm font-medium text-foreground">Login</Label>
+                <Label htmlFor="email" className="text-sm font-medium text-foreground">Email or username</Label>
                 <Input
                   id="email"
-                  type="email"
-                  placeholder="Email address"
+                  type="text"
+                  placeholder="Email or username"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  autoComplete="email"
+                  autoComplete="username"
                   className="h-12 bg-[hsl(0,0%,96%)] dark:bg-muted/50 border-0 rounded-lg text-sm placeholder:text-muted-foreground/60"
                 />
               </div>

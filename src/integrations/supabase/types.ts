@@ -1493,6 +1493,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_initial_private_owner: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       claim_private_owner: {
         Args: Record<PropertyKey, never>
         Returns: boolean

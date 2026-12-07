@@ -50,6 +50,20 @@
       "when": 1796638393969,
       "tag": "0006_add_z_boyz_banking_details",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796649924120,
+      "tag": "0007_approve_smiso_admin_signup",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796649979194,
+      "tag": "0008_add_smiso_admin_access_claim",
+      "breakpoints": true
     }
   ]
 }
