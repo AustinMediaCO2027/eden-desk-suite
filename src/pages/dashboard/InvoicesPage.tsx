@@ -326,33 +326,43 @@ const InvoicesPage = () => {
 
         <div>
           <Label className="mb-2 block">Line Items</Label>
-          <div className="space-y-2">
+          <div className="space-y-3 md:space-y-2">
             {editing.items.map((item, i) => (
-              <div key={i} className="space-y-1">
-                <div className="grid grid-cols-12 gap-2 items-end">
-                  <div className="col-span-5">
-                    <Input placeholder="Item name (e.g. Banner Print)" value={item.description} onChange={e => updateItem(i, "description", e.target.value)} className="bg-secondary" />
+              <div key={i} className="rounded-xl border border-border p-3 space-y-3 md:rounded-none md:border-0 md:p-0 md:space-y-1">
+                <div className="grid grid-cols-2 md:grid-cols-12 gap-3 md:gap-2 items-end">
+                  <div className="col-span-2 md:col-span-5 space-y-1.5 md:space-y-0">
+                    <Label className="text-xs md:hidden">Item name</Label>
+                    <Textarea rows={1} placeholder="Item name (e.g. Banner Print)" value={item.description} onChange={e => updateItem(i, "description", e.target.value)} className="bg-secondary min-h-16 resize-none text-base md:min-h-10 md:text-sm" />
                   </div>
-                  <div className="col-span-2">
-                    <Input type="number" placeholder="Qty" value={formatNumberInput(item.quantity)} onChange={e => updateItem(i, "quantity", parseNumberInput(e.target.value))} className="bg-secondary" />
+                  <div className="col-span-1 md:col-span-2 space-y-1.5 md:space-y-0">
+                    <Label className="text-xs md:hidden">Quantity</Label>
+                    <Input type="number" inputMode="decimal" placeholder="Qty" aria-label={`Item ${i + 1} quantity`} value={formatNumberInput(item.quantity)} onChange={e => updateItem(i, "quantity", parseNumberInput(e.target.value))} className="bg-secondary h-11 text-base md:h-10 md:text-sm" />
                   </div>
-                  <div className="col-span-2">
-                    <Input type="number" placeholder="Rate" value={formatNumberInput(item.rate)} onChange={e => updateItem(i, "rate", parseNumberInput(e.target.value))} className="bg-secondary" />
+                  <div className="col-span-1 md:col-span-2 space-y-1.5 md:space-y-0">
+                    <Label className="text-xs md:hidden">Rate</Label>
+                    <Input type="number" inputMode="decimal" placeholder="Rate" aria-label={`Item ${i + 1} rate`} value={formatNumberInput(item.rate)} onChange={e => updateItem(i, "rate", parseNumberInput(e.target.value))} className="bg-secondary h-11 text-base md:h-10 md:text-sm" />
                   </div>
-                  <div className="col-span-2 text-right text-sm font-medium py-2">R{Number(item.amount).toFixed(2)}</div>
-                  <div className="col-span-1">
-                    <Button variant="ghost" size="sm" onClick={() => setEditing({ ...editing, items: editing.items.filter((_, j) => j !== i) })} disabled={editing.items.length === 1}>
+                  <div className="col-span-2 md:col-span-2">
+                    <div className="flex h-11 items-center justify-between rounded-lg border border-border bg-secondary px-3 text-base font-medium tabular-nums md:h-10 md:justify-end md:rounded-none md:border-0 md:bg-transparent md:px-0 md:text-sm">
+                      <span className="text-xs font-normal text-muted-foreground md:hidden">Amount</span>
+                      <span>R{Number(item.amount).toFixed(2)}</span>
+                    </div>
+                  </div>
+                  <div className="col-span-2 md:col-span-1">
+                    <Button variant="outline" size="sm" aria-label={`Remove item ${i + 1}`} className="h-11 w-full md:h-9 md:w-9 md:px-0" onClick={() => setEditing({ ...editing, items: editing.items.filter((_, j) => j !== i) })} disabled={editing.items.length === 1}>
                       <Trash2 className="h-4 w-4 text-muted-foreground" />
+                      <span className="ml-2 md:hidden">Remove item</span>
                     </Button>
                   </div>
                 </div>
-                <div className="pl-0">
-                  <Input placeholder="Details (e.g. 3000x3000mm | including installation)" value={item.details || ""} onChange={e => updateItem(i, "details", e.target.value)} className="bg-secondary text-xs h-8" />
+                <div className="space-y-1.5 md:space-y-0">
+                  <Label className="text-xs md:hidden">Details</Label>
+                  <Textarea rows={1} placeholder="Details (e.g. 3000x3000mm | including installation)" value={item.details || ""} onChange={e => updateItem(i, "details", e.target.value)} className="bg-secondary min-h-16 resize-none text-base md:min-h-8 md:text-xs" />
                 </div>
               </div>
             ))}
           </div>
-          <Button variant="outline" size="sm" className="mt-2" onClick={() => setEditing({ ...editing, items: [...editing.items, emptyLineItem()] })}>
+          <Button variant="outline" size="sm" className="mt-3 h-11 w-full sm:w-auto md:mt-2 md:h-9" onClick={() => setEditing({ ...editing, items: [...editing.items, emptyLineItem()] })}>
             <Plus className="h-4 w-4 mr-1" /> Add Item
           </Button>
         </div>
