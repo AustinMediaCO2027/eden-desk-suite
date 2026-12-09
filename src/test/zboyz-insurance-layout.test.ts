@@ -9,3 +9,10 @@ describe("Z Boyz insurance invoice details", () => {
     expect(out[2]).toBe("Vehicle: VW Polo");
   });
 });
+
+describe("Z Boyz claim block", () => {
+  it("lists claim number, customer name, then customer address", () => {
+    expect(formatVehicle({ claim_number: "763997", customer_name: "Sabelo Nacobo", customer_address: "Auction Nation, Durban" }))
+      .toBe("Claim No: 763997\nCustomer: Sabelo Nacobo\nAddress: Auction Nation, Durban");
+  });
+});

@@ -10,6 +10,7 @@ export interface VehicleInfo {
   received_by?: string;
   customer_name?: string;
   customer_phone?: string;
+  customer_address?: string;
 }
 
 export const VEHICLE_FIELDS: { key: keyof VehicleInfo; label: string; placeholder: string }[] = [
@@ -45,6 +46,7 @@ export const formatVehicle = (v?: VehicleInfo | null): string => {
   if (v.customer_name?.trim()) cust.push(`Customer: ${v.customer_name.trim()}`);
   if (v.customer_phone?.trim()) cust.push(`Tel: ${v.customer_phone.trim()}`);
   if (cust.length) lines.push(cust.join(" | "));
+  if (v.customer_address?.trim()) lines.push(`Address: ${v.customer_address.trim()}`);
   if (parts.length) lines.push(`Vehicle: ${parts.join(" | ")}`);
   if (v.received_by?.trim()) lines.push(`Received by: ${v.received_by.trim()}`);
   return lines.join("\n");

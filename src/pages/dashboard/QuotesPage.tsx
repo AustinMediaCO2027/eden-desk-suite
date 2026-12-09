@@ -314,6 +314,21 @@ const QuotesPage = () => {
         <CompanyProfileBanner profile={profile} />
         <LogoUploadWidget logoUrl={profile?.logo_url} />
 
+        {isVehicleCompany(selectedCompany?.company_name) ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="space-y-2"><Label>Quote Number</Label><Input value={editing.quote_number} onChange={e => setEditing({ ...editing, quote_number: e.target.value })} className="bg-secondary" /></div>
+          <div className="space-y-2"><Label>Status</Label>
+            <select value={editing.status} onChange={e => setEditing({ ...editing, status: e.target.value })} className="w-full h-10 rounded-lg border border-border bg-secondary px-3 text-sm">
+              <option value="pending">Pending</option><option value="accepted">Accepted</option><option value="declined">Declined</option>
+            </select>
+          </div>
+          <div className="space-y-2 md:col-span-2"><Label>Insurance Company Name</Label><Input value={editing.client_name} onChange={e => setEditing({ ...editing, client_name: e.target.value })} className="bg-secondary" /></div>
+          <div className="space-y-2 md:col-span-2"><Label>Claim Number</Label><Input value={editing.vehicle_info?.claim_number || ""} onChange={e => setEditing({ ...editing, vehicle_info: { ...editing.vehicle_info, claim_number: e.target.value } })} className="bg-secondary" /></div>
+          <div className="space-y-2 md:col-span-2"><Label>Customer Name</Label><Input value={editing.vehicle_info?.customer_name || ""} onChange={e => setEditing({ ...editing, vehicle_info: { ...editing.vehicle_info, customer_name: e.target.value } })} className="bg-secondary" /></div>
+          <div className="space-y-2 md:col-span-2"><Label>Customer Address</Label><Textarea rows={2} value={editing.vehicle_info?.customer_address || ""} onChange={e => setEditing({ ...editing, vehicle_info: { ...editing.vehicle_info, customer_address: e.target.value } })} className="bg-secondary" /></div>
+          <div className="space-y-2"><Label>Date of Claim</Label><Input type="date" value={editing.date} onChange={e => setEditing({ ...editing, date: e.target.value })} className="bg-secondary" /></div>
+        </div>
+        ) : (<>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-2"><Label>Quote Number</Label><Input value={editing.quote_number} onChange={e => setEditing({ ...editing, quote_number: e.target.value })} className="bg-secondary" /></div>
           <div className="space-y-2"><Label>Status</Label>
@@ -332,9 +347,7 @@ const QuotesPage = () => {
           <div className="space-y-2"><Label>Date</Label><Input type="date" value={editing.date} onChange={e => setEditing({ ...editing, date: e.target.value })} className="bg-secondary" /></div>
         </div>
         <div className="space-y-2"><Label>{isVehicleCompany(selectedCompany?.company_name) ? "Insurance Company Address" : "Customer Address"}</Label><Textarea value={editing.client_address} onChange={e => setEditing({ ...editing, client_address: e.target.value })} className="bg-secondary" rows={2} /></div>
-        {isVehicleCompany(selectedCompany?.company_name) && (
-          <VehicleInfoFields value={editing.vehicle_info} onChange={v => setEditing({ ...editing, vehicle_info: v })} />
-        )}
+        </>)}
         <div>
           <Label className="mb-2 block">Line Items</Label>
           <div className="space-y-2">
