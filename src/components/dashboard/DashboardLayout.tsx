@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import kznLogo from "@/assets/kzn_executive_protection_logo.png.asset.json";
 import { NotificationBell } from "@/components/dashboard/NotificationBell";
+import wZamekoLogo from "@/assets/w_zameko_logistics_logo.png.asset.json";
 import zBoyzLogo from "@/assets/z_boyz_logo.png.asset.json";
 import aiAgentIcon from "@/assets/ai-agent-icon.png.asset.json";
 
@@ -67,7 +68,9 @@ export const DashboardLayout = () => {
         }`}
       >
         <div className="flex items-center gap-2.5 px-5 pt-5 pb-4">
-          {selectedCompany?.slug === "z-boyz-towing-recovery" ? (
+          {selectedCompany?.slug === "w-zameko-logistics" ? (
+            <img src={wZamekoLogo.url} alt="W Zameko Logistics" className="h-12 w-auto max-w-[160px] object-contain object-left" />
+          ) : selectedCompany?.slug === "z-boyz-towing-recovery" ? (
             <img src={zBoyzLogo.url} alt="Z Boyz Towing & Recovery" className="h-12 w-[150px] object-cover object-center" />
           ) : (
             <img src={kznLogo.url} alt="KZN Executive Protection" className="h-12 w-auto max-w-[150px] object-contain object-left" />
@@ -137,7 +140,9 @@ export const DashboardLayout = () => {
         <header className="lg:hidden h-14 border-b border-border flex items-center px-4 gap-3">
           <button onClick={() => setSidebarOpen(true)} aria-label="Open navigation"><Menu className="h-5 w-5" /></button>
           <button type="button" onClick={switchCompany} className="mx-auto flex min-w-0 items-center gap-2 text-sm font-semibold">
-            {selectedCompany?.slug === "z-boyz-towing-recovery" ? (
+            {selectedCompany?.slug === "w-zameko-logistics" ? (
+              <img src={wZamekoLogo.url} alt="W Zameko Logistics" className="h-8 w-auto max-w-[100px] shrink-0 object-contain" />
+            ) : selectedCompany?.slug === "z-boyz-towing-recovery" ? (
               <img src={zBoyzLogo.url} alt="Z Boyz Towing & Recovery" className="h-8 w-[80px] shrink-0 object-cover object-center" />
             ) : (
               <img src={kznLogo.url} alt="KZN Executive Protection" className="h-8 w-auto shrink-0 object-contain" />

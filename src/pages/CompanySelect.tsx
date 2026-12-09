@@ -45,7 +45,7 @@ const CompanySelect = () => {
               {error && <p className="mt-3 text-sm text-destructive">{error}</p>}
             </div>
 
-            <div className="grid gap-5 md:grid-cols-2">
+            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
               {companies.map((company) => {
                 const active = selectedCompany?.id === company.id;
                 return (

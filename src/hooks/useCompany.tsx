@@ -69,6 +69,26 @@ const COMPANY_SEEDS: CompanySeed[] = [
     bank_branch_code: "260225",
     bank_account_type: null,
   },
+  {
+    user_id: "",
+    slug: "w-zameko-logistics",
+    company_name: "W Zameko Logistics",
+    company_email: "info@wzamekologistics.co.za",
+    company_phone: "+27 73 476 7764",
+    company_alt_phone: null,
+    company_address: "82 Inwabi Road, Isipingo Rail, Isipingo, 3368, 4133",
+    company_website: null,
+    logo_url: "https://ezbgywgmcowmhwmyrldm.supabase.co/storage/v1/object/public/logos/companies%2Fw-zameko-logistics.png",
+    registration_number: null,
+    vat_number: null,
+    brand_color: null,
+    template_style: null,
+    bank_name: "First National Bank (FNB)",
+    bank_account_holder: null,
+    bank_account_number: "63038556403",
+    bank_branch_code: "260225",
+    bank_account_type: null,
+  },
 ];
 
 interface CompanyContextValue {

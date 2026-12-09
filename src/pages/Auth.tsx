@@ -15,6 +15,7 @@ import { normalizeLoginIdentifier } from "@/lib/auth-identifier";
 const BUSINESSES = [
   { slug: "kzn-executive-protection", name: "KZN Executive Protection", logo: "https://ezbgywgmcowmhwmyrldm.supabase.co/storage/v1/object/public/logos/companies%2Fkzn-executive-protection.jpg" },
   { slug: "z-boyz-towing-recovery", name: "Z Boyz Towing & Recovery", logo: "https://ezbgywgmcowmhwmyrldm.supabase.co/storage/v1/object/public/logos/companies%2Fz-boyz-towing-recovery.png" },
+  { slug: "w-zameko-logistics", name: "W Zameko Logistics", logo: "https://ezbgywgmcowmhwmyrldm.supabase.co/storage/v1/object/public/logos/companies%2Fw-zameko-logistics.png" },
 ];
 export const PENDING_COMPANY_KEY = "eden_pending_company";
 
@@ -88,7 +89,7 @@ const Auth = () => {
             <>
             <div className="space-y-2">
               <Label className="text-sm font-medium text-foreground">Business</Label>
-              <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Business">
+              <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Business">
                 {BUSINESSES.map((b) => (
                   <button key={b.slug} type="button" role="radio" aria-checked={business === b.slug} onClick={() => chooseBusiness(b.slug)}
                     className={`flex flex-col items-center gap-2 rounded-lg border-2 p-3 text-xs font-medium transition ${business === b.slug ? "border-[hsl(210,100%,50%)] bg-[hsl(210,100%,50%)]/5" : "border-border hover:border-muted-foreground/40"}`}>
