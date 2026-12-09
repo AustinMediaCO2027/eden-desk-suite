@@ -62,8 +62,8 @@ const Auth = () => {
 
   return (
     <div className="min-h-screen flex bg-white dark:bg-background">
-      <div className="hidden lg:block lg:w-[55%] relative rounded-r-[2rem] overflow-hidden">
-        <img src={authBanner.url} alt="Send quotes, invoices and letterheads — developed for Z Boyz, KZN Executive Protection and W Zameko Logistics" className="absolute inset-0 w-full h-full object-cover object-center" />
+      <div className="hidden lg:block lg:w-[55%] relative rounded-r-[2rem] overflow-hidden bg-foreground">
+        <img src={authBanner.url} alt="Send quotes, invoices and letterheads — developed for Z Boyz, KZN Executive Protection and W Zameko Logistics" className="absolute inset-0 w-full h-full object-contain object-center" />
       </div>
 
       <div className="flex-1 flex items-center justify-center px-8 py-12">
