@@ -5,6 +5,9 @@ export interface VehicleInfo {
   colour?: string;
   vin?: string;
   mileage?: string;
+  claim_number?: string;
+  insurer?: string;
+  received_by?: string;
 }
 
 export const VEHICLE_FIELDS: { key: keyof VehicleInfo; label: string; placeholder: string }[] = [
@@ -14,6 +17,9 @@ export const VEHICLE_FIELDS: { key: keyof VehicleInfo; label: string; placeholde
   { key: "colour", label: "Colour", placeholder: "e.g. White" },
   { key: "vin", label: "VIN / Chassis No.", placeholder: "Optional" },
   { key: "mileage", label: "Mileage (km)", placeholder: "Optional" },
+  { key: "claim_number", label: "Claim Number", placeholder: "e.g. 763997" },
+  { key: "insurer", label: "Insurance Company", placeholder: "Optional" },
+  { key: "received_by", label: "Received By", placeholder: "Optional" },
 ];
 
 export const isVehicleCompany = (name?: string | null) => /z\s*boyz/i.test(name || "");
@@ -27,7 +33,14 @@ export const formatVehicle = (v?: VehicleInfo | null): string => {
   if (v.colour?.trim()) parts.push(`Colour: ${v.colour.trim()}`);
   if (v.vin?.trim()) parts.push(`VIN: ${v.vin.trim()}`);
   if (v.mileage?.trim()) parts.push(`Mileage: ${v.mileage.trim()} km`);
-  return parts.length ? `Vehicle: ${parts.join(" | ")}` : "";
+  const lines: string[] = [];
+  if (parts.length) lines.push(`Vehicle: ${parts.join(" | ")}`);
+  const claim: string[] = [];
+  if (v.claim_number?.trim()) claim.push(`Claim No: ${v.claim_number.trim()}`);
+  if (v.insurer?.trim()) claim.push(`Insurer: ${v.insurer.trim()}`);
+  if (claim.length) lines.push(claim.join(" | "));
+  if (v.received_by?.trim()) lines.push(`Received by: ${v.received_by.trim()}`);
+  return lines.join("\n");
 };
 
 /** Address text shown on documents: client address followed by the vehicle line. */

@@ -307,7 +307,7 @@ const InvoicesPage = () => {
           </div>
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <Label>Client Name</Label>
+              <Label>Customer Name</Label>
               <ClientSelector onSelect={c => setEditing({ ...editing, client_name: c.name, client_email: c.email, client_address: c.address })} />
             </div>
             <Input value={editing.client_name} onChange={e => setEditing({ ...editing, client_name: e.target.value })} className="bg-secondary" />
@@ -327,7 +327,7 @@ const InvoicesPage = () => {
         </div>
 
         <div className="space-y-2">
-          <Label>Client Address</Label>
+          <Label>Customer Address</Label>
           <Textarea value={editing.client_address} onChange={e => setEditing({ ...editing, client_address: e.target.value })} className="bg-secondary" rows={2} />
         </div>
         {isVehicleCompany(selectedCompany?.company_name) && (
