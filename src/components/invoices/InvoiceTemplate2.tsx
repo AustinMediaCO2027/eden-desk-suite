@@ -4,6 +4,8 @@ import type { LineItem } from "@/lib/document-utils";
 import { calculateTotals } from "@/lib/document-utils";
 import type { InvoiceTemplateProps } from "./InvoiceTemplate1";
 import InvoiceBankingDetails from "./InvoiceBankingDetails";
+import InvoiceSignature from "./InvoiceSignature";
+import { isVehicleCompany } from "@/lib/vehicle";
 
 const safeText = (v: string | null | undefined, max: number) => (v || "").trim().slice(0, max);
 const fmt = (v: number) => `R${Number(v || 0).toFixed(2)}`;
@@ -161,7 +163,18 @@ const InvoiceTemplate2 = forwardRef<HTMLDivElement, InvoiceTemplateProps>(
         {/* Footer */}
         <div style={{ position: "absolute", left: "20mm", right: "20mm", bottom: "20mm", borderTop: "0.3mm solid #e5e7eb", paddingTop: "3mm" }}>
           <div style={{ marginBottom: "2mm" }}>
-            <InvoiceBankingDetails profile={profile} accent={accent} />
+            <table style={T}>
+              <tbody><tr>
+                <td style={{ width: isVehicleCompany(profile?.company_name) ? "65%" : "100%", verticalAlign: "top" }}>
+                  <InvoiceBankingDetails profile={profile} accent={accent} />
+                </td>
+                {isVehicleCompany(profile?.company_name) && (
+                  <td style={{ width: "35%", verticalAlign: "bottom" }}>
+                    <InvoiceSignature profile={profile} date={date} />
+                  </td>
+                )}
+              </tr></tbody>
+            </table>
           </div>
           <table style={T}>
             <tbody>

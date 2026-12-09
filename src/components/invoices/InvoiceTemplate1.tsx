@@ -3,6 +3,8 @@ import type { Profile } from "@/hooks/useProfile";
 import type { LineItem } from "@/lib/document-utils";
 import { calculateTotals } from "@/lib/document-utils";
 import InvoiceBankingDetails from "./InvoiceBankingDetails";
+import InvoiceSignature from "./InvoiceSignature";
+import { isVehicleCompany } from "@/lib/vehicle";
 
 export interface InvoiceTemplateProps {
   profile: Profile | null;
@@ -202,7 +204,18 @@ const InvoiceTemplate1 = forwardRef<HTMLDivElement, InvoiceTemplateProps>(
         {/* Footer */}
         <div style={{ position: "absolute", left: "20mm", right: "20mm", bottom: "20mm" }}>
           <div style={{ marginBottom: "3mm" }}>
-            <InvoiceBankingDetails profile={profile} accent={accent} />
+            <table style={T}>
+              <tbody><tr>
+                <td style={{ width: isVehicleCompany(profile?.company_name) ? "65%" : "100%", verticalAlign: "top" }}>
+                  <InvoiceBankingDetails profile={profile} accent={accent} />
+                </td>
+                {isVehicleCompany(profile?.company_name) && (
+                  <td style={{ width: "35%", verticalAlign: "bottom" }}>
+                    <InvoiceSignature profile={profile} date={date} />
+                  </td>
+                )}
+              </tr></tbody>
+            </table>
           </div>
           {notes && (
             <div style={{ marginBottom: "3mm" }}>

@@ -4,6 +4,8 @@ import type { LineItem } from "@/lib/document-utils";
 import { calculateTotals } from "@/lib/document-utils";
 import type { InvoiceTemplateProps } from "./InvoiceTemplate1";
 import InvoiceBankingDetails from "./InvoiceBankingDetails";
+import InvoiceSignature from "./InvoiceSignature";
+import { isVehicleCompany } from "@/lib/vehicle";
 
 const safeText = (v: string | null | undefined, max: number) => (v || "").trim().slice(0, max);
 const fmt = (v: number) => `R${Number(v || 0).toFixed(2)}`;
@@ -179,15 +181,20 @@ const InvoiceTemplate5 = forwardRef<HTMLDivElement, InvoiceTemplateProps>(
             <table style={T}>
               <tbody>
                 <tr>
-                  <td style={{ width: "55%", verticalAlign: "top" }}>
+                  <td style={{ width: isVehicleCompany(profile?.company_name) ? "45%" : "55%", verticalAlign: "top" }}>
                     <div style={{ marginBottom: "2mm" }}>
                       <InvoiceBankingDetails profile={profile} accent={accent} />
                     </div>
                     <p style={{ margin: "1mm 0 0", fontSize: "2.8mm", fontWeight: 600, color: accent }}>Please use {safeText(documentNumber, 30)} as the payment reference</p>
                   </td>
-                  <td style={{ width: "45%", verticalAlign: "top", textAlign: "right" }}>
+                  <td style={{ width: isVehicleCompany(profile?.company_name) ? "30%" : "45%", verticalAlign: "top", textAlign: "right" }}>
                     {notes && <p style={{ margin: 0, fontSize: "2.7mm", color: "#888", whiteSpace: "pre-wrap" }}>{safeText(notes, 3000)}</p>}
                   </td>
+                  {isVehicleCompany(profile?.company_name) && (
+                    <td style={{ width: "25%", verticalAlign: "bottom" }}>
+                      <InvoiceSignature profile={profile} date={date} />
+                    </td>
+                  )}
                 </tr>
               </tbody>
             </table>

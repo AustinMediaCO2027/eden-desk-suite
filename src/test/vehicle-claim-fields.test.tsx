@@ -4,6 +4,7 @@ import InvoicePrint from "@/components/print/InvoicePrint";
 import QuotePrint from "@/components/print/QuotePrint";
 import type { Profile } from "@/hooks/useProfile";
 import { addressWithVehicle, formatVehicle, type VehicleInfo } from "@/lib/vehicle";
+import signatureAsset from "@/assets/z_boyz_signature.png.asset.json";
 
 const zBoyz = (): Profile => ({
   id: "company-2",
@@ -57,9 +58,9 @@ const address = addressWithVehicle(customerAddress, claim);
 const invoiceTemplates = ["template1", "template2", "template3", "template4", "template5", "template6", "template7"];
 const quoteTemplates = ["template1", "template2", "template3", "template4", "template5"];
 
-const renderInvoice = (templateStyle: string) => render(
+const renderInvoice = (templateStyle: string, profile = zBoyz()) => render(
   <InvoicePrint
-    profile={zBoyz()}
+    profile={profile}
     templateStyle={templateStyle}
     documentNumber="INV-2001"
     date="2026-12-09"
@@ -149,5 +150,26 @@ describe("vehicle and claim information on documents", () => {
     expect(container.textContent).not.toContain("Claim No");
     expect(container.textContent).not.toContain("Received by");
     expect(container.textContent).toContain(customerAddress);
+  });
+});
+
+describe("Z Boyz invoice signature", () => {
+  it.each(invoiceTemplates)("invoice %s contains the supplied signature and invoice date", (templateStyle) => {
+    const { getByAltText } = renderInvoice(templateStyle);
+    const signature = getByAltText("Z Boyz authorised signature");
+    expect(signature).toHaveAttribute("src", signatureAsset.url);
+    expect(signature).toHaveStyle({ objectFit: "contain" });
+    expect(signature.parentElement).toHaveTextContent("Authorised Signature");
+    expect(signature.parentElement).toHaveTextContent("Date: 2026-12-09");
+  });
+
+  it.each(["KZN Executive Protection", "W Zameko Logistics"])("does not add the Z Boyz signature to %s invoices", (companyName) => {
+    const { queryByAltText } = renderInvoice("template1", { ...zBoyz(), company_name: companyName });
+    expect(queryByAltText("Z Boyz authorised signature")).not.toBeInTheDocument();
+  });
+
+  it.each(quoteTemplates)("does not add the signature to quote %s", (templateStyle) => {
+    const { queryByAltText } = renderQuote(templateStyle);
+    expect(queryByAltText("Z Boyz authorised signature")).not.toBeInTheDocument();
   });
 });

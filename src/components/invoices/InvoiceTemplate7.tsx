@@ -4,6 +4,8 @@ import type { LineItem } from "@/lib/document-utils";
 import { calculateTotals } from "@/lib/document-utils";
 import type { InvoiceTemplateProps } from "./InvoiceTemplate1";
 import InvoiceBankingDetails from "./InvoiceBankingDetails";
+import InvoiceSignature from "./InvoiceSignature";
+import { isVehicleCompany } from "@/lib/vehicle";
 
 const safeText = (v: string | null | undefined, max: number) => (v || "").trim().slice(0, max);
 const fmt = (v: number) => `R${Number(v || 0).toFixed(2)}`;
@@ -221,9 +223,13 @@ const InvoiceTemplate7 = forwardRef<HTMLDivElement, InvoiceTemplateProps>(
                   )}
                 </td>
                 <td style={{ width: "45%", verticalAlign: "bottom", textAlign: "right" }}>
-                  <div style={{ borderTop: `0.4mm solid ${accent}`, width: "35mm", marginLeft: "auto", paddingTop: "1.5mm" }}>
-                    <p style={{ margin: 0, fontSize: "2.8mm", color: "#888" }}>Authorized Sign</p>
-                  </div>
+                  {isVehicleCompany(profile?.company_name) ? (
+                    <InvoiceSignature profile={profile} date={date} />
+                  ) : (
+                    <div style={{ borderTop: `0.4mm solid ${accent}`, width: "35mm", marginLeft: "auto", paddingTop: "1.5mm" }}>
+                      <p style={{ margin: 0, fontSize: "2.8mm", color: "#888" }}>Authorized Sign</p>
+                    </div>
+                  )}
                 </td>
               </tr>
             </tbody>
