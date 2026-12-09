@@ -4,7 +4,7 @@ import InvoicePrint from "@/components/print/InvoicePrint";
 import QuotePrint from "@/components/print/QuotePrint";
 import type { Profile } from "@/hooks/useProfile";
 import { addressWithVehicle, formatVehicle, type VehicleInfo } from "@/lib/vehicle";
-import signatureAsset from "@/assets/z_boyz_signature.png.asset.json";
+import signatureAsset from "@/assets/z_boyz_signature_exact.png.asset.json";
 
 const zBoyz = (): Profile => ({
   id: "company-2",

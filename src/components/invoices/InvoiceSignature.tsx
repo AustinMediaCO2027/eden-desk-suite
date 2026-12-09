@@ -1,5 +1,5 @@
 import type { Profile } from "@/hooks/useProfile";
-import signatureAsset from "@/assets/z_boyz_signature.png.asset.json";
+import signatureAsset from "@/assets/z_boyz_signature_exact.png.asset.json";
 import { isVehicleCompany } from "@/lib/vehicle";
 
 interface InvoiceSignatureProps {
