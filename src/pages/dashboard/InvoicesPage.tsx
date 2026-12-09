@@ -19,7 +19,7 @@ import type { Json } from "@/integrations/supabase/types";
 import { useAuthGate } from "@/components/SignInPromptDialog";
 import { useCompany } from "@/hooks/useCompany";
 import { createCompanySnapshot, profileFromSnapshot } from "@/lib/company-profile";
-import { addressWithVehicle, isVehicleCompany, type VehicleInfo } from "@/lib/vehicle";
+import { addressWithVehicle, documentAddress, isVehicleCompany, type VehicleInfo } from "@/lib/vehicle";
 import VehicleInfoFields from "@/components/dashboard/VehicleInfoFields";
 import { usePersistentDraft } from "@/hooks/usePersistentDraft";
 
@@ -177,8 +177,8 @@ const InvoicesPage = () => {
                   date: editing.date,
                   dueDate: editing.due_date,
                   clientName: editing.client_name,
-                  clientEmail: editing.client_email,
-                  clientAddress: addressWithVehicle(editing.client_address, editing.vehicle_info),
+                  clientEmail: isVehicleCompany(selectedCompany?.company_name) ? "" : editing.client_email,
+                  clientAddress: documentAddress(selectedCompany?.company_name, editing.client_address, editing.vehicle_info),
                   items: editing.items,
                   taxRate: editing.tax_rate,
                   notes: editing.notes,
@@ -204,7 +204,7 @@ const InvoicesPage = () => {
             documentNumber={editing.invoice_number}
             clientEmail={editing.client_email}
             clientName={editing.client_name}
-            clientAddress={addressWithVehicle(editing.client_address, editing.vehicle_info)}
+            clientAddress={documentAddress(selectedCompany?.company_name, editing.client_address, editing.vehicle_info)}
             total={calculateTotals(editing.items, editing.tax_rate).total}
             items={editing.items}
             taxRate={editing.tax_rate}
@@ -265,7 +265,7 @@ const InvoicesPage = () => {
             dueDate={editing.due_date}
             clientName={editing.client_name}
             clientEmail={editing.client_email}
-            clientAddress={addressWithVehicle(editing.client_address, editing.vehicle_info)}
+            clientAddress={documentAddress(selectedCompany?.company_name, editing.client_address, editing.vehicle_info)}
             items={editing.items}
             taxRate={editing.tax_rate}
             notes={editing.notes}

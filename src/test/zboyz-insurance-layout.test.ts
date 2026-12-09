@@ -16,3 +16,11 @@ describe("Z Boyz claim block", () => {
       .toBe("Claim No: 763997\nCustomer: Sabelo Nacobo\nAddress: Auction Nation, Durban");
   });
 });
+
+import { documentAddress } from "@/lib/vehicle";
+describe("Z Boyz document address", () => {
+  it("drops old vehicle and address details once the claim block is filled", () => {
+    expect(documentAddress("Z Boyz Towing & Recovery", "Old insurer address", { claim_number: "1", customer_name: "A", make_model: "VW Polo", received_by: "X" }))
+      .toBe("Claim No: 1\nCustomer: A");
+  });
+});

@@ -55,3 +55,17 @@ export const formatVehicle = (v?: VehicleInfo | null): string => {
 /** Address text shown on documents: client address followed by the vehicle line. */
 export const addressWithVehicle = (address: string, v?: VehicleInfo | null) =>
   [address?.trim(), formatVehicle(v)].filter(Boolean).join("\n");
+
+/** Z Boyz insurance-claim block: only claim number, customer name and customer address. */
+export const zboyzClaimBlock = (v?: VehicleInfo | null): string =>
+  [
+    v?.claim_number?.trim() && `Claim No: ${v.claim_number.trim()}`,
+    v?.customer_name?.trim() && `Customer: ${v.customer_name.trim()}`,
+    v?.customer_address?.trim() && `Address: ${v.customer_address.trim()}`,
+  ].filter(Boolean).join("\n");
+
+/** Address text for a document, using the Z Boyz claim block for Z Boyz. */
+export const documentAddress = (companyName: string | null | undefined, address: string, v?: VehicleInfo | null) =>
+  isVehicleCompany(companyName) && (v?.claim_number || v?.customer_name || v?.customer_address)
+    ? zboyzClaimBlock(v)
+    : addressWithVehicle(address, v);
