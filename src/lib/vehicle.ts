@@ -8,17 +8,20 @@ export interface VehicleInfo {
   claim_number?: string;
   insurer?: string;
   received_by?: string;
+  customer_name?: string;
+  customer_phone?: string;
 }
 
 export const VEHICLE_FIELDS: { key: keyof VehicleInfo; label: string; placeholder: string }[] = [
+  { key: "claim_number", label: "Claim Number", placeholder: "e.g. 763997" },
+  { key: "customer_name", label: "Customer Name", placeholder: "Vehicle owner, e.g. Sabelo Nacobo" },
+  { key: "customer_phone", label: "Customer Number", placeholder: "e.g. 082 123 4567" },
   { key: "make_model", label: "Vehicle (Make & Model)", placeholder: "e.g. Toyota Corolla" },
   { key: "registration", label: "Number Plate", placeholder: "e.g. ND 123-456" },
   { key: "year", label: "Year", placeholder: "e.g. 2018" },
   { key: "colour", label: "Colour", placeholder: "e.g. White" },
   { key: "vin", label: "VIN / Chassis No.", placeholder: "Optional" },
   { key: "mileage", label: "Mileage (km)", placeholder: "Optional" },
-  { key: "claim_number", label: "Claim Number", placeholder: "e.g. 763997" },
-  { key: "insurer", label: "Insurance Company", placeholder: "Optional" },
   { key: "received_by", label: "Received By", placeholder: "Optional" },
 ];
 
@@ -34,11 +37,15 @@ export const formatVehicle = (v?: VehicleInfo | null): string => {
   if (v.vin?.trim()) parts.push(`VIN: ${v.vin.trim()}`);
   if (v.mileage?.trim()) parts.push(`Mileage: ${v.mileage.trim()} km`);
   const lines: string[] = [];
-  if (parts.length) lines.push(`Vehicle: ${parts.join(" | ")}`);
   const claim: string[] = [];
   if (v.claim_number?.trim()) claim.push(`Claim No: ${v.claim_number.trim()}`);
   if (v.insurer?.trim()) claim.push(`Insurer: ${v.insurer.trim()}`);
   if (claim.length) lines.push(claim.join(" | "));
+  const cust: string[] = [];
+  if (v.customer_name?.trim()) cust.push(`Customer: ${v.customer_name.trim()}`);
+  if (v.customer_phone?.trim()) cust.push(`Tel: ${v.customer_phone.trim()}`);
+  if (cust.length) lines.push(cust.join(" | "));
+  if (parts.length) lines.push(`Vehicle: ${parts.join(" | ")}`);
   if (v.received_by?.trim()) lines.push(`Received by: ${v.received_by.trim()}`);
   return lines.join("\n");
 };

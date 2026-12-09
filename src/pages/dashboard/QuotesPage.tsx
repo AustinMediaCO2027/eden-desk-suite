@@ -323,7 +323,7 @@ const QuotesPage = () => {
           </div>
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <Label>Customer Name</Label>
+              <Label>{isVehicleCompany(selectedCompany?.company_name) ? "Insurance Company" : "Customer Name"}</Label>
               <ClientSelector onSelect={c => setEditing({ ...editing, client_name: c.name, client_email: c.email, client_address: c.address })} />
             </div>
             <Input value={editing.client_name} onChange={e => setEditing({ ...editing, client_name: e.target.value })} className="bg-secondary" />
@@ -331,7 +331,7 @@ const QuotesPage = () => {
           <div className="space-y-2"><Label>Client Email</Label><Input value={editing.client_email} onChange={e => setEditing({ ...editing, client_email: e.target.value })} className="bg-secondary" /></div>
           <div className="space-y-2"><Label>Date</Label><Input type="date" value={editing.date} onChange={e => setEditing({ ...editing, date: e.target.value })} className="bg-secondary" /></div>
         </div>
-        <div className="space-y-2"><Label>Customer Address</Label><Textarea value={editing.client_address} onChange={e => setEditing({ ...editing, client_address: e.target.value })} className="bg-secondary" rows={2} /></div>
+        <div className="space-y-2"><Label>{isVehicleCompany(selectedCompany?.company_name) ? "Insurance Company Address" : "Customer Address"}</Label><Textarea value={editing.client_address} onChange={e => setEditing({ ...editing, client_address: e.target.value })} className="bg-secondary" rows={2} /></div>
         {isVehicleCompany(selectedCompany?.company_name) && (
           <VehicleInfoFields value={editing.vehicle_info} onChange={v => setEditing({ ...editing, vehicle_info: v })} />
         )}
