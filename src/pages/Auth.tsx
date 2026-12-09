@@ -8,7 +8,7 @@ import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
-import authBanner from "@/assets/security-banner.png.asset.json";
+import authBanner from "@/assets/z_boys_banner.png.asset.json";
 import { lovable } from "@/integrations/lovable/index";
 import { normalizeLoginIdentifier } from "@/lib/auth-identifier";
 
@@ -63,7 +63,7 @@ const Auth = () => {
   return (
     <div className="min-h-screen flex bg-white dark:bg-background">
       <div className="hidden lg:block lg:w-[55%] relative rounded-r-[2rem] overflow-hidden">
-        <img src={authBanner.url} alt="Send quotes, invoices and letterheads — developed for Z Boyz and KZN Executive Protection" className="absolute inset-0 w-full h-full object-cover" />
+        <img src={authBanner.url} alt="Send quotes, invoices and letterheads — developed for Z Boyz, KZN Executive Protection and W Zameko Logistics" className="absolute inset-0 w-full h-full object-cover object-center" />
       </div>
 
       <div className="flex-1 flex items-center justify-center px-8 py-12">
