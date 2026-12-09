@@ -8,7 +8,7 @@ import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
-import authBanner from "@/assets/z_boys_banner.png.asset.json";
+import authBanner from "@/assets/z_boys_banner_wide.png.asset.json";
 import { lovable } from "@/integrations/lovable/index";
 import { normalizeLoginIdentifier } from "@/lib/auth-identifier";
 
